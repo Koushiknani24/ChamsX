@@ -626,5 +626,99 @@
     addEventListener("scroll", upd, { passive: true }); upd();
   });
 
+
+  /* ---------- About (v4): scroll stories, X philosophy, 3D X tilt, parallax, cursor ---------- */
+  (function () {
+    var vh = innerHeight; addEventListener("resize", function () { vh = innerHeight; });
+    var mqSticky = window.matchMedia("(min-width: 761px)");
+    // Scroll-linked stories: CHAMS letters, how-we-work path, audience journey
+    var stories = Array.prototype.map.call(document.querySelectorAll("[data-scrolly]"), function (s) {
+      return { el: s, n: +s.getAttribute("data-scrolly"), items: s.querySelectorAll("[data-k]"), nodes: s.querySelectorAll(".abaud__node"), clip: s.querySelector(".abaud__clip"), last: -1 };
+    });
+    function story() {
+      stories.forEach(function (o) {
+        var r = o.el.getBoundingClientRect(), sticky = !reduce && mqSticky.matches && r.height > vh * 1.6, p;
+        if (sticky) p = Math.min(1, Math.max(0, -r.top / (r.height - vh)));
+        else p = Math.min(1, Math.max(0, (vh * 0.62 - r.top) / r.height));
+        if (reduce) p = 1;
+        o.el.style.setProperty("--p", p.toFixed(4));
+        if (o.clip) o.clip.setAttribute("width", (p * 104).toFixed(2));
+        if (o.nodes.length) o.nodes.forEach(function (nd, k) { nd.classList.toggle("is-on", p * (o.nodes.length - 1) + 0.02 >= k); });
+        if (o.n > 1) {
+          var k = Math.min(o.n - 1, Math.floor(p * o.n * 0.999 + (sticky ? 0 : 0.0001)));
+          if (k === o.last) return; o.last = k;
+          o.items.forEach(function (it) { var i = +it.getAttribute("data-k"); it.classList.toggle("is-on", i === k); it.classList.toggle("is-done", i < k); });
+        }
+      });
+    }
+    if (stories.length) { story(); addEventListener("scroll", story, { passive: true }); addEventListener("resize", story); }
+
+    // The X philosophy: six interactive points around the X
+    document.querySelectorAll("[data-xphil]").forEach(function (root) {
+      var pts = root.querySelectorAll(".abx__pt"), items = root.querySelectorAll(".abx__item"), rays = root.querySelectorAll(".abx__ray"), core = root.querySelector(".abx__core");
+      var cur = 0, user = false, timer = null, visible = false;
+      function set(k) {
+        cur = k;
+        pts.forEach(function (b, i) { b.setAttribute("aria-pressed", i === k ? "true" : "false"); });
+        items.forEach(function (it, i) { it.classList.toggle("is-on", i === k); });
+        rays.forEach(function (ry, i) { ry.classList.toggle("is-on", i === k); });
+        if (core) { core.classList.remove("is-pulse"); void core.offsetWidth; core.classList.add("is-pulse"); setTimeout(function () { core.classList.remove("is-pulse"); }, 600); }
+      }
+      pts.forEach(function (b, i) {
+        b.addEventListener("click", function () { user = true; set(i); });
+        b.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); user = true; set((i + 1) % pts.length); pts[(i + 1) % pts.length].focus(); }
+          if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); user = true; var j = (i + pts.length - 1) % pts.length; set(j); pts[j].focus(); }
+        });
+      });
+      root.addEventListener("pointerenter", function () { user = true; });
+      set(0);
+      if (!reduce && "IntersectionObserver" in window) {
+        new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }, { threshold: .35 }).observe(root);
+        timer = setInterval(function () { if (visible && !user && getComputedStyle(pts[0]).display !== "none") set((cur + 1) % pts.length); }, 4200);
+      }
+    });
+
+    // 3D X: follows the pointer with easing; gentle idle sway otherwise
+    document.querySelectorAll("[data-ox-tilt]").forEach(function (host) {
+      var obj = host.querySelector(".ox3d__obj"); if (!obj) return;
+      var zone = host.closest("section") || host, tx = 0, ty = 0, x = 0, y = 0;
+      var bx = parseFloat(getComputedStyle(obj).getPropertyValue("--rx")) || 10, by = parseFloat(getComputedStyle(obj).getPropertyValue("--ry")) || -20;
+      if (reduce) return;
+      obj.style.transition = "none";
+      if (fine) zone.addEventListener("pointermove", function (e) { var r = zone.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2; });
+      zone.addEventListener("pointerleave", function () { tx = 0; ty = 0; });
+      animLoop(host, function (s) {
+        x += (tx - x) * .06; y += (ty - y) * .06;
+        obj.style.setProperty("--rx", (bx - y * 12 + Math.sin(s * .7) * 2).toFixed(2) + "deg");
+        obj.style.setProperty("--ry", (by + x * 22 + Math.cos(s * .5) * 3).toFixed(2) + "deg");
+      }, 60);
+    });
+
+    // Subtle parallax
+    if (!reduce) {
+      var par = Array.prototype.slice.call(document.querySelectorAll("[data-par]"));
+      if (par.length) {
+        var parUpd = function () {
+          par.forEach(function (el) {
+            var r = el.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) return;
+            var d = (r.top + r.height / 2 - vh / 2) * parseFloat(el.getAttribute("data-par"));
+            el.style.translate = "0 " + d.toFixed(1) + "px";
+          });
+        };
+        parUpd(); addEventListener("scroll", parUpd, { passive: true });
+      }
+    }
+
+    // Small electric-blue cursor on the About page (desktop, motion allowed)
+    if (document.querySelector("[data-cursor-page]") && fine && !reduce) {
+      var c = document.createElement("div"); c.className = "cur"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
+      var cx = -100, cy = -100, px = -100, py = -100;
+      addEventListener("pointermove", function (e) { px = e.clientX; py = e.clientY; c.classList.add("is-on"); c.classList.toggle("is-big", !!(e.target.closest && e.target.closest("a,button,[role=button]"))); }, { passive: true });
+      document.addEventListener("pointerleave", function () { c.classList.remove("is-on"); });
+      (function loop() { cx += (px - cx) * .22; cy += (py - cy) * .22; c.style.transform = "translate(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px)"; requestAnimationFrame(loop); })();
+    }
+  })();
+
   document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();

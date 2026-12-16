@@ -1,7 +1,7 @@
 # CHAMSX content — single source for the site and the Framer CMS CSVs
 SITE_URL = "https://chamsx.vercel.app"   # TODO switch to the custom domain once it is connected
 LINKEDIN = "https://www.linkedin.com/in/koushik-vulli-45bba3355/"
-ADDRESS_LINES = ["24-79-43, Sanath Nagar, Old Gajuwaka", "Visakhapatnam, Andhra Pradesh, India"]
+ADDRESS_LINES = ["24-79-43, Gajuwaka", "Visakhapatnam, Andhra Pradesh, India"]
 # CHAMS Construction / CHAMS Offshore were removed from the site on 2026-12-16 (owner's decision).
 
 # Research partner (owner-approved wording, 2026-12-16). Do not claim formal agreements, joint projects or outcomes.

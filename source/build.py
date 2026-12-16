@@ -1,5 +1,5 @@
 """CHAMSX static site generator (v2, Armory-inspired). Usage: python3 build.py <site_dir> [<cms_dir>]"""
-import os, sys, json, html, csv, random
+import os, sys, json, html, csv, random, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data import *
 from iso import SERVICE_ART, small as iso_small
@@ -27,7 +27,7 @@ def btn(label, href, kind="", extra=""):
     return f'<a class="{cls}" href="{href}"{extra}><span class="btn__icon">{CHEV}{CHEV}</span><span class="btn__label">{E(label)}</span></a>'
 def label(t): return f'<p class="label">{E(t)}</p>'
 
-NAV = [("Home","index.html"),("Services","services.html"),("Our Work","work.html"),("About Us","about.html"),("Let's Build Your Idea","build-your-idea.html"),("Contact","contact.html")]
+NAV = [("Home","index.html"),("About Us","about.html"),("Services","services.html"),("Our Work","work.html"),("Let's Build Your Idea","build-your-idea.html"),("Contact","contact.html")]
 SEARCH = '<meta name="claude:search" content="A dark, premium multi-page company website for CHAMSX, an AI-first software development company. Visitors browse six services, business types served, genuine projects with screenshots, a founder profile, a research partner and a project enquiry form. Isometric block-field hero, ASCII art animations, mono labels and electric-blue Forward X logo, similar to a modern AI agency template.">\n'
 
 def head(title, desc, path, lds=None, og_type="website"):
@@ -93,7 +93,7 @@ def header(current):
 
 def footer():
     svc = "".join(f'<li><a href="service-{s["slug"]}.html">{E(s["title"])}</a></li>' for s in SERVICES)
-    quick = "".join(f'<li><a href="{h}">{t}</a></li>' for t, h in [("Home","index.html"),("Services","services.html"),("Our Work","work.html"),("About","about.html"),("Let's Build Your Idea","build-your-idea.html"),("Contact","contact.html")])
+    quick = "".join(f'<li><a href="{h}">{t}</a></li>' for t, h in [("Home","index.html"),("About","about.html"),("Services","services.html"),("Our Work","work.html"),("Let's Build Your Idea","build-your-idea.html"),("Contact","contact.html")])
     assoc = f'<div class="footer__assoc"><span>Research partner</span><a href="{GARRF["url"]}" target="_blank" rel="noopener">{E(GARRF["name"])} ({GARRF["short"]}) {EXT}</a></div>'
     return f'''<footer class="footer">
   <div class="container">
@@ -287,8 +287,8 @@ def final_cta():
 
 ORG_LD = {"@context":"https://schema.org","@type":"Organization","name":"CHAMSX","url":SITE_URL,"logo":SITE_URL+"/assets/brand/chamsx-app-icon.png","email":EMAIL,
   "slogan":"BUILD. AUTOMATE. GROW.","description":"AI-first software development and digital technology company.",
-  "founder":{"@type":"Person","name":"Koushik","jobTitle":"Founder & Technology Lead","sameAs":[LINKEDIN]},
-  "address":{"@type":"PostalAddress","streetAddress":"24-79-43, Sanath Nagar, Old Gajuwaka","addressLocality":"Visakhapatnam","addressRegion":"Andhra Pradesh","addressCountry":"IN"}}
+  "founder":{"@type":"Person","name":"Koushik Vulli","sameAs":[LINKEDIN]},
+  "address":{"@type":"PostalAddress","streetAddress":"24-79-43, Gajuwaka","addressLocality":"Visakhapatnam","addressRegion":"Andhra Pradesh","addressCountry":"IN"}}
 
 # ---------- Pages ----------
 def build_home():
@@ -541,35 +541,251 @@ def garrf_block():
   <div class="garrf__themes"><small>Research themes</small><ul class="rv-st">{themes}</ul></div>
 </div></section>'''
 
+# ---------- About page (premium, v4) ----------
+OX_DARK = ["526,547 640,437 955,767 736,767", "215,0 465,270 343,364 100,110"]
+OX_LIGHT = "0,808 207,809 780,236 915,371 936,0 544,1 663,120"
+def ox_flat(cls="", label_txt=None):
+    a = f' role="img" aria-label="{label_txt}"' if label_txt else ' aria-hidden="true"'
+    return (f'<svg class="ox {cls}" viewBox="0 0 956 810"{a}>' + "".join(f'<polygon fill="#0050FF" points="{p}"/>' for p in OX_DARK)
+            + f'<polygon fill="#03A3FF" points="{OX_LIGHT}"/></svg>')
+def ox3d(cls="", layers=14, gid="a"):
+    """The official CHAMSX X, extruded in CSS 3D: stacked copies of the exact logo geometry, with a lit front face."""
+    back = []
+    for k in range(layers, 0, -1):
+        t = k / layers
+        dk = f"hsl(222 100% {14 + 22*(1-t):.0f}%)"; lt = f"hsl(200 100% {18 + 26*(1-t):.0f}%)"
+        back.append(f'<svg class="ox3d__l" viewBox="0 0 956 810" style="--z:{k}" aria-hidden="true">'
+                    + "".join(f'<polygon fill="{dk}" points="{p}"/>' for p in OX_DARK) + f'<polygon fill="{lt}" points="{OX_LIGHT}"/></svg>')
+    front = (f'<svg class="ox3d__f" viewBox="0 0 956 810" aria-hidden="true"><defs>'
+             f'<linearGradient id="oxd-{gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3D7BFF"/><stop offset=".45" stop-color="#0050FF"/><stop offset="1" stop-color="#0036B8"/></linearGradient>'
+             f'<linearGradient id="oxl-{gid}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0077D6"/><stop offset=".55" stop-color="#03A3FF"/><stop offset="1" stop-color="#7FD6FF"/></linearGradient>'
+             f'<linearGradient id="oxs-{gid}" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="rotate(35)"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+             f'<clipPath id="oxc-{gid}">' + "".join(f'<polygon points="{p}"/>' for p in OX_DARK) + f'<polygon points="{OX_LIGHT}"/></clipPath></defs>'
+             + "".join(f'<polygon fill="url(#oxd-{gid})" points="{p}"/>' for p in OX_DARK) + f'<polygon fill="url(#oxl-{gid})" points="{OX_LIGHT}"/>'
+             + f'<g clip-path="url(#oxc-{gid})"><rect class="ox3d__sheen" x="-700" y="-200" width="420" height="1400" fill="url(#oxs-{gid})" transform="rotate(25)"/></g>'
+             + "".join(f'<polygon class="ox3d__edge" points="{p}"/>' for p in OX_DARK) + f'<polygon class="ox3d__edge" points="{OX_LIGHT}"/></svg>')
+    return f'<div class="ox3d {cls}" aria-hidden="true"><div class="ox3d__obj">{"".join(back)}{front}</div><div class="ox3d__floor"></div></div>'
+
+def mline(txt, accent=None):
+    inner = E(txt) if not accent else E(txt).replace(E(accent), f'<em>{E(accent)}</em>')
+    return f'<span class="ml"><span>{inner}</span></span>'
+
+CHAMS_P = [("C","Conceptualize","Transforming ideas, challenges and opportunities into clear concepts and meaningful directions."),
+           ("H","Harness","Harnessing technology, artificial intelligence, data and innovation to solve real-world problems."),
+           ("A","Architect","Designing intelligent systems, scalable platforms and well-engineered digital solutions."),
+           ("M","Modernize","Transforming traditional processes into smarter, more connected digital experiences."),
+           ("S","Scale","Building adaptable and reliable technology that evolves alongside changing ambitions.")]
+X_P = [("PLORE","Discover new technologies, opportunities and possibilities."),
+       ("PERIMENT","Challenge conventional thinking through research, creativity and testing."),
+       ("ECUTE","Transform ideas and concepts into practical solutions."),
+       ("PAND","Unlock new capabilities, opportunities and growth."),
+       ("CEL","Pursue engineering excellence, quality and continuous improvement."),
+       ("PERIENCE","Create meaningful digital experiences for people and businesses.")]
+VALUES = [("Innovation with purpose","Technology should solve meaningful problems and create practical value."),
+          ("Intelligence in everything","Artificial intelligence and intelligent automation can create better ways of working."),
+          ("Engineering without compromise","Quality, reliability, thoughtful architecture and performance matter."),
+          ("Growth through technology","The right technology can transform how individuals and businesses operate."),
+          ("Possibilities without limits","We encourage experimentation, continuous learning and ambitious thinking.")]
+ABOUT_SVC = {"web-mobile-development":"Corporate websites, business websites, portfolios, e-commerce platforms, web applications, mobile applications and digital experiences.",
+  "ai-machine-learning":"Generative AI applications, AI agents, chatbots, machine learning, NLP, computer vision and predictive intelligence.",
+  "custom-software-saas":"Business software, SaaS platforms, ERP and CRM solutions, management systems, MVP development and product engineering.",
+  "automation-integration":"Workflow automation, WhatsApp and email automation, API integrations, business process automation and AI-powered workflows.",
+  "cloud-devops":"Cloud architecture, AWS services, deployment, infrastructure, CI/CD, migration, monitoring and optimization.",
+  "data-digital-intelligence":"Business intelligence, analytics, dashboards, predictive analytics, reporting, data processing and visualization."}
+ABOUT_AUD = ["Individuals and personal brands","Freelancers and professionals","Entrepreneurs and first-time founders","Startups and growing businesses",
+  "Small and medium-sized enterprises","Family and local businesses","E-commerce businesses","Established companies","Educational institutions","Research teams and organizations"]
+ABOUT_STEPS = [("Discover","Understand the problem, requirements and opportunity."),("Strategize","Identify the right solution and technical direction."),
+  ("Design","Create intuitive and effective digital experiences."),("Engineer","Develop the solution using suitable technologies and architecture."),
+  ("Validate","Test, refine and improve reliability and quality."),("Launch & Evolve","Deploy, monitor and continuously improve the solution.")]
+RESEARCH_AREAS = ["Artificial Intelligence","Machine Learning","Natural Language Processing","Intelligent Systems","AI-powered Applications","Digital Intelligence","Emerging Technologies"]
+PAPER = dict(title="AI News Hub: A Modular Real-Time System for Multi-Source News Aggregation, Clustering, Summarization, and Credibility Analysis",
+  conf="14th International Conference on Intelligent Systems and Embedded Design (ISED 2026)", inst="National Institute of Technology Warangal",
+  status="Accepted for presentation at ISED 2026", url="https://cms.nitw.ac.in/conference/ised2026/",
+  note="The conference proceedings are intended for IEEE publication, subject to applicable publication requirements.")
+
+def chams_art(k):
+    # one small geometric illustration per principle (drawn in a 120x120 box)
+    arts = [
+      '<circle cx="60" cy="60" r="34" class="g"/><circle cx="60" cy="60" r="6" class="gb"/><path d="M60 26v-14M60 108v-14M26 60h-14M108 60h-14" class="g"/><circle cx="60" cy="60" r="20" class="gd"/>',
+      '<path d="M20 92L60 28L100 92Z" class="g"/><path d="M60 28v64M40 60h40" class="gd"/><circle cx="60" cy="28" r="6" class="gb"/><circle cx="20" cy="92" r="4" class="g"/><circle cx="100" cy="92" r="4" class="g"/>',
+      '<rect x="22" y="22" width="76" height="76" class="g"/><rect x="40" y="40" width="40" height="40" class="gd"/><path d="M22 22l18 18M98 22L80 40M22 98l18-18M98 98L80 80" class="g"/><rect x="54" y="54" width="12" height="12" class="gb"/>',
+      '<rect x="16" y="70" width="22" height="30" class="g"/><rect x="49" y="50" width="22" height="50" class="g"/><rect x="82" y="26" width="22" height="74" class="gbf"/><path d="M27 62L60 42L93 18" class="gd"/>',
+      '<rect x="48" y="48" width="24" height="24" class="gbf"/><rect x="34" y="34" width="52" height="52" class="g"/><rect x="18" y="18" width="84" height="84" class="gd"/>'
+    ]
+    return f'<svg viewBox="0 0 120 120" class="abc__svg" aria-hidden="true">{arts[k]}</svg>'
+
 def build_about():
-    body = f'''<section class="ahero" aria-labelledby="ah-h"><canvas data-ascii="x" aria-hidden="true"></canvas><div class="ahero__shade"></div><div class="container">
-  {crumbs([("Home","index.html"),("About Us",None)])}{label("About CHAMSX")}
-  <h1 id="ah-h" class="ahero__title" data-split>An AI-first technology company, built to help ideas <span class="accent">move forward.</span></h1>
-  <div class="ahero__foot fade-up d1"><p class="lead">CHAMSX designs and engineers software, AI, automation, cloud and data solutions for individuals, entrepreneurs, startups and established organisations.</p><div class="hero__meta"><b>Founder-led</b><br>Visakhapatnam, India</div></div>
-</div></section>
-<section class="vm" aria-label="Vision and mission"><div class="container vm__grid">
-  <div class="vm__item rv"><small>01 / Vision</small><p class="vm__text">A world where any person or organisation, at any size, can turn a good idea into dependable, intelligent technology.</p></div>
-  <div class="vm__item rv"><small>02 / Mission</small><p class="vm__text">To design, build and improve software, AI and digital products that solve real problems, with honest communication and careful engineering at every step.</p></div>
-</div></section>
-<section class="section section--dots"><div class="container">
-  <div class="head"><div class="head__inner">{label("Technology philosophy")}<h2 class="h2" data-split>Useful first. Intelligent where it counts.</h2><p class="lead rv">We use AI and modern engineering where they create real value, not because they are fashionable. The simplest solution that works well is usually the right one.</p></div></div>
-  <div class="principles rv-st">
-    <div><span>01</span><h3>Start with the problem</h3><p>Understand the people, the process and the goal before choosing any technology.</p></div>
-    <div><span>02</span><h3>Engineer for change</h3><p>Clean architecture, tests and documentation so software is easy to extend.</p></div>
-    <div><span>03</span><h3>Ship early, improve often</h3><p>Working software in short iterations, shaped by real feedback.</p></div>
-    <div><span>04</span><h3>Be honest about AI</h3><p>Measure it, guard it and keep people in control of important decisions.</p></div>
+    # 1. Hero
+    hero = f'''<section class="abh" aria-labelledby="ah-h" data-cursor-page>
+  <div class="abh__bg" aria-hidden="true"></div><span class="abh__trail" aria-hidden="true"></span>
+  <div class="container abh__grid">
+    <div class="abh__copy">{crumbs([("Home","index.html"),("About Us",None)])}
+      <p class="label abh__label">About CHAMSX</p>
+      <h1 id="ah-h" class="abh__title">{mline("Engineering Possibilities.")}{mline("Creating What Comes Next.", "Comes Next.")}</h1>
+      <p class="lead abh__lead">CHAMSX is an AI-first software and technology company building intelligent digital solutions that help transform ideas, simplify operations and create new possibilities through technology.</p>
+      <div class="btn-row abh__cta">{btn("Explore Our Story","#story","blue")}{btn("Let's Build Your Idea","build-your-idea.html","ghost")}</div>
+    </div>
+    <div class="abh__vis" data-ox-tilt>{ox3d("ox3d--hero", 16, "h")}</div>
   </div>
-</div></section>
-<section class="section section--light"><div class="container"><div class="grid4">
-  <div style="padding-right:24px;margin-bottom:24px">{label("Engineering approach")}</div>
-  <div class="caps" style="border:0"><h2 class="h2" data-split>How we build.</h2>
-  <div class="steps-line rv-st">{"".join(f'<div><b>{k+1:02d}</b><h3>{E(t)}</h3><p>{E(d)}</p></div>' for k, (t, d) in enumerate(STEPS))}</div></div>
-</div></div></section>
-{garrf_block()}
-<section class="section section--light"><div class="container">{founder_block()}</div></section>
-{final_cta()}'''
-    person = {"@context":"https://schema.org","@type":"Person","name":"Koushik","jobTitle":"Founder & Technology Lead","worksFor":{"@type":"Organization","name":"CHAMSX"},"sameAs":[LINKEDIN]}
-    page("about.html","About Us","About CHAMSX: an AI-first, founder-led technology company in Visakhapatnam, India, with a research partnership with GARRF.","about.html",body,[ORG_LD, person, crumbs_ld([("Home",""),("About Us","about.html")])])
+  <a class="abh__scroll" href="#story" aria-label="Scroll to our story"><span>Scroll</span><i aria-hidden="true"></i></a>
+</section>'''
+    # 2. Who we are
+    nodes = [(70,60),(190,40),(300,110),(120,190),(250,230),(350,250),(170,320),(300,350)]
+    links = [(0,1),(1,2),(0,3),(3,4),(2,4),(4,5),(3,6),(6,7),(5,7),(2,5)]
+    cubes = "".join(f'<g class="abw__cube" style="--d:{k*0.7:.1f}s" transform="translate({x} {y})"><path d="M0 -16L14 -8L14 8L0 16L-14 8L-14 -8Z" class="g"/><path d="M-14 -8L0 0L14 -8M0 0V16" class="gd"/></g>' for k,(x,y) in enumerate(nodes))
+    wires = "".join(f'<path id="abw-w{k}" class="abw__wire" d="M{nodes[a][0]} {nodes[a][1]}L{nodes[b][0]} {nodes[b][1]}"/>' for k,(a,b) in enumerate(links))
+    pulses = "".join(f'<circle r="0" class="abw__pulse"><set attributeName="r" to="3" begin="{k*0.45:.2f}s"/><animateMotion dur="{3+k%3}s" begin="{k*0.45:.2f}s" repeatCount="indefinite"><mpath href="#abw-w{k}"/></animateMotion></circle>' for k in range(len(links)))
+    who = f'''<section class="abw" id="story" aria-labelledby="abw-h"><div class="container abw__grid">
+  <div class="abw__copy">{label("Who we are")}
+    <h2 id="abw-h" class="h2" data-split>Technology With Purpose. <span class="accent">Innovation Without Boundaries.</span></h2>
+    <div class="abw__text rv"><p class="abw__first">CHAMSX is built around a simple belief: technology should create meaningful possibilities.</p>
+    <p>We bring together software engineering, artificial intelligence, automation and modern digital technologies to develop solutions that address real challenges.</p>
+    <p>From transforming an early-stage idea into a digital product to helping businesses modernize their operations, we focus on building technology that is practical, adaptable and ready for what comes next.</p>
+    <p>Our approach combines creative thinking, intelligent engineering and continuous innovation.</p></div>
+    <p class="abw__statement rv" aria-label="Build. Automate. Grow."><span aria-hidden="true">We</span> <span class="abw__rot" aria-hidden="true"><b>Build.</b><b>Automate.</b><b>Grow.</b></span></p>
+  </div>
+  <div class="abw__vis clip-in" data-par="-0.08"><svg viewBox="0 0 420 400" class="abw__svg" aria-hidden="true"><g class="abw__grid-lines">{"".join(f'<path d="M0 {y}H420" />' for y in range(20,400,40))}</g>{wires}{pulses}{cubes}
+    <g transform="translate(300 350)"><path d="M0 -22L19 -11L19 11L0 22L-19 11L-19 -11Z" class="gbf"/></g></svg>
+    <p class="abw__cap">Ideas <i></i> Technology</p></div>
+</div></section>'''
+    # 3. CHAMS
+    letters = "".join(f'<span data-k="{k}">{l}</span>' for k,(l,_,_) in enumerate(CHAMS_P))
+    items = "".join(f'''<li class="abc__item" data-k="{k}"><div class="abc__art">{chams_art(k)}</div>
+      <div class="abc__body"><span class="abc__n">{k+1:02d} / 05</span><h3><b>{l}</b><span class="ml"><span>{w[1:]}</span></span></h3><p>{E(d)}</p></div></li>''' for k,(l,w,d) in enumerate(CHAMS_P))
+    chams = f'''<section class="abc" id="chams" aria-labelledby="abc-h" data-scrolly="5"><div class="abc__sticky"><div class="container">
+  <div class="abc__head"><div>{label("The meaning behind CHAMS")}<h2 id="abc-h" class="h2" data-split>More Than a Name. A Way of Building.</h2></div>
+    <p class="lead rv">Every letter in CHAMS represents a principle that shapes how we approach technology, engineering and innovation.</p></div>
+  <div class="abc__letters" aria-hidden="true">{letters}<i class="abc__line"><i></i></i></div>
+  <ol class="abc__list">{items}</ol>
+</div></div></section>'''
+    # 4. X philosophy
+    pts = []
+    for k in range(6):
+        ang = math.radians(-90 + k*60)
+        pts.append((50 + 41*math.cos(ang), 50 + 41*math.sin(ang)))
+    xlines = "".join(f'<line class="abx__ray" data-k="{k}" x1="50" y1="50" x2="{x:.2f}" y2="{y:.2f}"/>' for k,(x,y) in enumerate(pts))
+    ring = '<circle cx="50" cy="50" r="41" class="abx__ring"/><circle cx="50" cy="50" r="28" class="abx__ring abx__ring--in"/>'
+    xbtns = "".join(f'<button type="button" class="abx__pt" data-k="{k}" style="left:{x:.2f}%;top:{y:.2f}%" aria-pressed="{"true" if k==0 else "false"}" aria-controls="abx-panel"><i aria-hidden="true"></i><span>e<b>X</b>{w}</span></button>' for k,((x,y),(w,_)) in enumerate(zip(pts,X_P)))
+    xpanels = "".join(f'<div class="abx__item{" is-on" if k==0 else ""}" data-k="{k}"><span class="abx__n">{k+1:02d} / 06</span><h3><span class="ml"><span>e<b>X</b>{w}</span></span></h3><p>{E(d)}</p></div>' for k,(w,d) in enumerate(X_P))
+    xph = f'''<section class="abx" id="x" aria-labelledby="abx-h"><div class="abx__amb" aria-hidden="true"><span></span><span></span><span></span></div><div class="container">
+  <div class="abx__head">{label("The X philosophy")}<h2 id="abx-h" class="h2" data-split>X Represents What's Beyond.</h2>
+    <p class="lead rv">X represents the possibilities beyond conventional boundaries. It reflects our belief in exploration, experimentation, execution and the continuous pursuit of what technology can achieve.</p></div>
+  <div class="abx__grid" data-xphil>
+    <div class="abx__stage"><svg class="abx__svg" viewBox="0 0 100 100" aria-hidden="true">{ring}{xlines}</svg>
+      <div class="abx__core">{ox3d("ox3d--core", 10, "x")}</div>{xbtns}</div>
+    <div class="abx__panel" id="abx-panel" aria-live="polite">{xpanels}</div>
+  </div>
+  <p class="abx__close reveal-words">X is not just where our name ends. It represents where possibilities begin.</p>
+</div></section>'''
+    # 5. Vision & mission
+    rings = "".join(f'<circle cx="200" cy="200" r="{r}" class="abvm__ring" style="--d:{k*0.5}s"/>' for k,r in enumerate([40,80,120,160,196]))
+    rays = "".join(f'<line x1="200" y1="200" x2="{200+190*math.cos(math.radians(a)):.1f}" y2="{200+190*math.sin(math.radians(a)):.1f}" class="abvm__ray" style="--d:{k*0.15:.2f}s"/>' for k,a in enumerate(range(-90,270,30)))
+    blocks = "".join(f'<rect x="{40+c*84}" y="{40+r*84}" width="64" height="64" class="abvm__blk{" is-b" if (r,c) in [(1,1),(0,3),(3,2)] else ""}" style="--d:{(r+c)*0.12:.2f}s"/>' for r in range(4) for c in range(4))
+    joins = "".join(f'<path d="M{72+c*84} {104+r*84}v20" class="abvm__j"/>' for r in range(3) for c in range(4)) + "".join(f'<path d="M{104+c*84} {72+r*84}h20" class="abvm__j"/>' for r in range(4) for c in range(3))
+    vm = f'''<section class="abvm" aria-label="Vision and mission"><div class="container">
+  <div class="abvm__row abvm__row--vision">
+    <div class="abvm__vis clip-in" data-par="-0.06"><svg viewBox="0 0 400 400" aria-hidden="true">{rays}{rings}<circle cx="200" cy="200" r="10" class="abvm__core"/></svg></div>
+    <div class="abvm__txt">{label("Our vision")}<p class="abvm__big reveal-words">To become a technology-driven force that enables individuals and businesses to achieve more through intelligent innovation, meaningful engineering and limitless possibilities.</p></div>
+  </div>
+  <div class="abvm__row abvm__row--mission">
+    <div class="abvm__txt">{label("Our mission")}<p class="abvm__mid rv">To make advanced technology practical and accessible by developing intelligent software, AI-powered solutions and digital products that solve real problems, simplify operations and create lasting value.</p>
+      <ul class="abvm__tags rv-st"><li>Practical</li><li>Accessible</li><li>Intelligent</li><li>Lasting value</li></ul></div>
+    <div class="abvm__vis abvm__vis--grid clip-in" data-par="0.06"><svg viewBox="0 0 400 400" aria-hidden="true">{joins}{blocks}</svg></div>
+  </div>
+</div></section>'''
+    # 6. Values
+    vicons = ["spark","compass","scale","partner","spark"]
+    vals = "".join(f'''<li class="abv__row rv" style="--i:{k}"><span class="abv__n">{k+1:02d}</span><span class="abv__ico">{iso_small(vicons[k])}</span>
+      <h3>{E(t)}</h3><p>{E(d)}</p><i class="abv__div" aria-hidden="true"></i></li>''' for k,(t,d) in enumerate(VALUES))
+    values = f'''<section class="abv" aria-labelledby="abv-h"><div class="container">
+  <div class="abv__head">{label("Our core values")}<h2 id="abv-h" class="h2" data-split>Principles Behind Everything We Build.</h2></div>
+  <ol class="abv__list">{vals}</ol>
+</div></section>'''
+    # 7. Services
+    cards = "".join(f'''<a class="abs__card abs__card--{k+1} rv" href="service-{s["slug"]}.html">
+      <div class="abs__art">{SERVICE_ART[s["icon"]]()}</div>
+      <div class="abs__body"><span class="abs__n">{s["num"]}</span><h3>{E(s["title"])}</h3><p>{E(ABOUT_SVC[s["slug"]])}</p><span class="abs__go">Explore service {ARROW}</span></div></a>''' for k,s in enumerate(SERVICES))
+    svcs = f'''<section class="abs" aria-labelledby="abs-h"><div class="container">
+  <div class="head"><div class="head__inner">{label("What we do")}<h2 id="abs-h" class="h2" data-split>Six Capabilities. One Technology Vision.</h2>
+    <p class="lead rv">We bring together complementary technology capabilities to design, build and evolve digital solutions for different needs and ambitions.</p></div>
+    <div class="head__aside rv">{btn("Explore All Services","services.html","ghost")}</div></div>
+  <div class="abs__grid">{cards}</div>
+</div></section>'''
+    # 8. Who we build for
+    n = len(ABOUT_AUD)
+    apos = [(4 + k*(92/(n-1)), 84 - (k/(n-1))**1.15*66) for k in range(n)]
+    apath = "M" + " L".join(f"{x:.2f} {y:.2f}" for x,y in apos)
+    anodes = "".join(f'<li class="abaud__node" style="left:{x:.2f}%;top:{y:.2f}%;--s:{0.55+k*0.06:.2f};--k:{k}"><i aria-hidden="true"></i><span>{E(t)}</span></li>' for k,((x,y),t) in enumerate(zip(apos,ABOUT_AUD)))
+    aud = f'''<section class="abaud" aria-labelledby="abaud-h" data-scrolly="1"><div class="container">
+  <div class="head"><div class="head__inner">{label("Who we build for")}<h2 id="abaud-h" class="h2" data-split>Technology for Every Stage of Ambition.</h2>
+    <p class="lead rv">Different ideas require different technology. CHAMSX works across a range of business stages and digital needs.</p></div></div>
+  <div class="abaud__map"><svg class="abaud__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="abaud__base" d="{apath}"/><defs><clipPath id="abaud-c"><rect class="abaud__clip" x="-2" y="-5" width="0" height="110"/></clipPath></defs><path class="abaud__glow" d="{apath}" clip-path="url(#abaud-c)"/></svg>
+    <div class="abaud__ends" aria-hidden="true"><span>An individual idea</span><span>A growing digital organisation</span></div>
+    <ol class="abaud__nodes">{anodes}</ol></div>
+</div></section>'''
+    # 9. How we work
+    pgfx = ['<circle cx="60" cy="60" r="30" class="g"/><path d="M81 81l18 18" class="gb2"/><circle cx="60" cy="60" r="12" class="gd"/>',
+            '<path d="M20 100L60 20L100 100Z" class="g"/><circle cx="60" cy="20" r="7" class="gb"/><path d="M40 60h40" class="gd"/>',
+            '<rect x="18" y="26" width="84" height="68" rx="4" class="g"/><path d="M18 42h84" class="g"/><rect x="28" y="52" width="30" height="32" class="gbf"/><path d="M66 56h26M66 66h20M66 76h24" class="gd"/>',
+            '<path d="M40 34L18 60L40 86M80 34L102 60L80 86" class="g"/><path d="M68 26L52 94" class="gb2"/>',
+            '<circle cx="60" cy="60" r="40" class="g"/><path d="M40 62L54 76L82 46" class="gb2"/>',
+            '<path d="M60 100V36" class="g"/><path d="M60 18L82 46H38Z" class="gbf"/><path d="M30 100h60" class="gd"/><path d="M44 82l-14 18M76 82l14 18" class="g"/>']
+    pitems = "".join(f'''<li class="abp__st" data-k="{k}"><span class="abp__dot" aria-hidden="true"></span><span class="abp__n">{k+1:02d}</span><h3>{E(t)}</h3><p>{E(d)}</p></li>''' for k,(t,d) in enumerate(ABOUT_STEPS))
+    pg = "".join(f'<svg viewBox="0 0 120 120" class="abp__g" data-k="{k}" aria-hidden="true">{g}</svg>' for k,g in enumerate(pgfx))
+    process = f'''<section class="abp" aria-labelledby="abp-h" data-scrolly="6"><div class="abp__sticky"><div class="container">
+  <div class="abp__head"><div>{label("How we work")}<h2 id="abp-h" class="h2" data-split>From Understanding to Engineering.</h2></div><div class="abp__gfx" aria-hidden="true">{pg}</div></div>
+  <div class="abp__track"><i class="abp__rail" aria-hidden="true"><i></i></i><ol class="abp__list">{pitems}</ol></div>
+</div></div></section>'''
+    # 10. Research
+    chips = "".join(f'<li>{E(a)}</li>' for a in RESEARCH_AREAS)
+    research = f'''<section class="abr" aria-labelledby="abr-h"><canvas data-ascii="wave" aria-hidden="true"></canvas><div class="abr__shade" aria-hidden="true"></div><div class="container abr__grid">
+  <div class="abr__copy">{label("Research & innovation")}<h2 id="abr-h" class="h2" data-split>Curiosity Beyond Development.</h2>
+    <p class="lead rv">We believe meaningful innovation comes from continuous learning, research and experimentation. Exploring emerging technologies helps us discover new ways to solve real-world problems.</p>
+    <p class="abr__sub rv">Research focus areas</p><ul class="abr__chips rv-st">{chips}</ul></div>
+  <article class="abr__doc clip-in" data-par="-0.05" aria-labelledby="abr-paper">
+    <div class="abr__docbar"><span>Featured research</span><span class="abr__status"><i aria-hidden="true"></i>Accepted</span></div>
+    <p class="abr__kind">Research paper</p>
+    <h3 id="abr-paper">{E(PAPER["title"])}</h3>
+    <dl class="abr__meta"><div><dt>Conference</dt><dd>{E(PAPER["conf"])}</dd></div><div><dt>Institution</dt><dd>{E(PAPER["inst"])}</dd></div><div><dt>Status</dt><dd>{E(PAPER["status"])}</dd></div></dl>
+    <p class="abr__note">{E(PAPER["note"])}</p>
+    <a class="abr__link" href="{PAPER["url"]}" target="_blank" rel="noopener">Conference website {EXT}<span class="sr-only"> (opens in a new tab)</span></a>
+    <div class="abr__lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </article>
+</div></section>'''
+    # 11. GARRF
+    gmark = (f'<img src="{GARRF["logo"]}" alt="{E(GARRF["name"])} logo" loading="lazy">' if GARRF["logo"]
+             else f'<span class="abg__word">{GARRF["short"]}</span>')
+    garrf = f'''<section class="abg" id="research" aria-labelledby="abg-h"><div class="container">
+  <div class="abg__pair rv" aria-label="CHAMSX and GARRF">
+    <div class="abg__logo"><img src="assets/brand/chamsx-logo-sm.webp" alt="CHAMSX" width="480" height="107" loading="lazy"></div>
+    <div class="abg__link" aria-hidden="true"><i></i><b>×</b><i></i></div>
+    <div class="abg__logo abg__logo--g">{gmark}</div>
+  </div>
+  <div class="abg__body">{label("Research partner")}<h2 id="abg-h" class="h2" data-split>Research. Discovery. Innovation.</h2>
+    <div class="abg__text rv"><p>CHAMSX believes meaningful innovation grows through research, experimentation and collaboration.</p>
+    <p>Our research partnership with {E(GARRF["name"])} reflects a shared interest in exploring emerging technologies and connecting research with practical applications.</p></div>
+    <div class="btn-row rv">{btn("Visit GARRF", GARRF["url"], "ghost", ' target="_blank" rel="noopener"')}</div></div>
+</div></section>'''
+    # 12. Founder (name last)
+    founder = f'''<section class="abf" aria-labelledby="abf-h"><div class="abf__light" aria-hidden="true"></div><div class="container abf__grid">
+  <div>{label("Founder")}<h2 id="abf-h" class="h2" data-split>Driven by Curiosity. Built Around Possibility.</h2></div>
+  <div class="abf__body"><p class="lead rv">CHAMSX is driven by a passion for software engineering, artificial intelligence, emerging technologies and research-led innovation. The vision is to turn ambitious ideas into meaningful technology and create possibilities through intelligent engineering.</p>
+    <div class="btn-row rv">{btn("Connect on LinkedIn", LINKEDIN, "ghost", ' target="_blank" rel="noopener"')}</div>
+    <p class="abf__name rv">Koushik Vulli</p></div>
+</div></section>'''
+    # 13. Final CTA
+    cta = f'''<section class="abend" aria-labelledby="abend-h"><div class="abend__geo" aria-hidden="true"><span></span><span></span><span></span></div><div class="abend__glow" aria-hidden="true"></div>
+  <div class="container abend__in"><div class="abend__x" data-ox-tilt>{ox3d("ox3d--end", 12, "e")}</div>
+    <h2 id="abend-h" class="display abend__title" data-observe>{mline("Possibilities Don't")}{mline("Build Themselves.", "Themselves.")}</h2>
+    <p class="lead rv">Have an idea, a challenge or a vision for something better? Let's turn it into technology that moves you forward.</p>
+    <div class="btn-row rv">{btn("Let's Build Your Idea","build-your-idea.html","blue")}{btn("Explore Our Services","services.html","ghost")}</div></div>
+</section>'''
+    body = hero + who + chams + xph + vm + values + svcs + aud + process + research + garrf + founder + cta
+    person = {"@context":"https://schema.org","@type":"Person","name":"Koushik Vulli","worksFor":{"@type":"Organization","name":"CHAMSX"},"sameAs":[LINKEDIN]}
+    paper_ld = {"@context":"https://schema.org","@type":"ScholarlyArticle","name":PAPER["title"],"about":"Multi-source news aggregation, clustering, summarization and credibility analysis",
+                "creativeWorkStatus":"Accepted for presentation","publisher":{"@type":"Organization","name":"CHAMSX"},"isPartOf":{"@type":"Event","name":"ISED 2026","url":PAPER["url"]}}
+    page("about.html","About Us","About CHAMSX: an AI-first software and technology company. Our story, the meaning of CHAMS and X, vision, values, research and the GARRF research partnership.","about.html",body,[ORG_LD, person, paper_ld, crumbs_ld([("Home",""),("About Us","about.html")])])
+
 
 def idea_visual():
     """Seven layered geometric states: an idea grows into a connected product system."""
