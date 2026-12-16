@@ -73,6 +73,23 @@
   var paper = page.querySelector("[data-ivp]");
   if (paper && "IntersectionObserver" in window) new IntersectionObserver(function (en) { paper.classList.toggle("is-live", en[0].isIntersecting); }, { threshold: 0.25 }).observe(paper);
 
+  /* ---------- Research collaboration 02: compare models (works without GSAP) ---------- */
+  var ivr = page.querySelector("[data-ivr-vis]");
+  if (ivr) {
+    var tabs = [].slice.call(ivr.querySelectorAll(".ivr__tab")), bars = ivr.querySelectorAll(".ivr__shap i");
+    var mi = 0, ivrHold = false, ivrVisible = false;
+    var setModel = function (i) {
+      mi = i; var m = tabs[i].getAttribute("data-model"); ivr.setAttribute("data-model", m);
+      tabs.forEach(function (t, j) { t.classList.toggle("is-on", j === i); t.setAttribute("aria-pressed", String(j === i)); });
+      bars.forEach(function (b) { var v = parseFloat(b.getAttribute("data-" + m)) || 0; b.style.transform = "scaleX(" + v + ")"; b.classList.toggle("is-neg", v < 0); });
+    };
+    tabs.forEach(function (t, i) { t.addEventListener("click", function () { setModel(i); ivrHold = true; }); });
+    ivr.addEventListener("pointerenter", function () { ivrHold = true; });
+    ivr.addEventListener("pointerleave", function () { ivrHold = false; });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { ivrVisible = en[0].isIntersecting; }, { threshold: 0.3 }).observe(ivr);
+    if (!reduce) setInterval(function () { if (ivrVisible && !ivrHold && !document.hidden) setModel((mi + 1) % tabs.length); }, 3600);
+  }
+
   /* ---------- Lazy WebGL hero ---------- */
   var heroApi = null;
   function loadHero() {
@@ -232,6 +249,16 @@
            .fromTo(sh[2], { x: 0, y: 0, rotation: 0 }, { x: mobile ? -40 : -100, y: mobile ? -30 : -64, rotation: -9, ease: "none" }, 0);
         gsap.from(paper.querySelectorAll(".ivp__sheet--1 .ivp__ln"), { scaleX: 0, transformOrigin: "left center", duration: 0.9, stagger: 0.06, ease: "power2.out",
           scrollTrigger: { trigger: paper, start: "top 65%", once: true } });
+      }
+
+      // Research collaboration 02: the panel rises in, points populate the plot, impact bars grow
+      if (ivr) {
+        var rtl = gsap.timeline({ scrollTrigger: { trigger: ivr, start: "top 80%", once: true } });
+        rtl.fromTo(ivr, { clipPath: "inset(0% 0% 100% 0%)", y: 40 }, { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 1.2, ease: "power3.inOut", clearProps: "clipPath,transform" })
+           .from(ivr.querySelectorAll(".ivr__pt"), { scale: 0, opacity: 0, duration: 0.5, stagger: { each: 0.012, from: "random" }, ease: "back.out(2)" }, 0.6)
+           .from(ivr.querySelectorAll(".ivr__shap b"), { scaleX: 0, transformOrigin: "50% 50%", duration: 0.8, stagger: 0.06, ease: "power3.out" }, 0.8)
+           .from(ivr.querySelectorAll(".ivr__tab"), { opacity: 0, y: 8, duration: 0.5, stagger: 0.06 }, 0.5);
+        gsap.from(page.querySelectorAll(".ivr__hl li"), { opacity: 0, x: -14, duration: 0.6, stagger: 0.07, ease: "power2.out", scrollTrigger: { trigger: ".ivr__hl", start: "top 88%", once: true } });
       }
 
       // Final CTA: rings open around the heading
