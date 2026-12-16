@@ -404,45 +404,208 @@ def audience_block(heading_tag="h2", hid="stage-h"):
   <div class="aud rv" data-aud><div class="aud__tabs" role="tablist" aria-label="Business types">{tabs}</div><div class="aud__panels">{panels}</div></div>
 </div></section>'''
 
-def build_services():
-    idx = "".join(f'<a href="#svc-{s["slug"]}" data-spy="svc-{s["slug"]}"><small>{s["num"]}</small><span>{E(s["title"])}</span></a>' for s in SERVICES)
-    body = f'''<section class="shero" aria-labelledby="sh-h"><div class="container">
-  {crumbs([("Home","index.html"),("Services",None)])}{label("Services")}
-  <h1 id="sh-h" class="shero__title" data-split>Technology Solutions for <span class="accent">Ambitious</span> Businesses.</h1>
-  <div class="shero__grid"><p class="lead fade-up d1">Six connected services and one team. We combine software engineering, AI, automation, cloud and data so what we build works together, for individuals, startups and established organisations alike.</p>
-  <div class="btn-row fade-up d2">{btn("Start a Project","contact.html","blue")}{btn("Which service fits?","#every-stage","ghost")}</div></div>
-  {arch_diagram()}
-</div></section>
-<nav class="sindex" aria-label="Services on this page"><div class="container sindex__in">{idx}</div></nav>'''
-    for n, s in enumerate(SERVICES):
-        caps = "".join(f'<li><b>{E(t)}</b><span>{E(d)}</span></li>' for t, d in s["caps"])
-        uses = "".join(f"<li>{E(u)}</li>" for u in s["uses"])
-        auds = "".join(f'<a href="#every-stage" data-aud-go="{k}">{E(AUD_BY_KEY[k]["title"])}</a>' for k in s["aud"])
-        projs = [p for p in PROJECTS if s["slug"] in p["svc"]]
-        plinks = "".join(f'<a class="sx__proj" href="work-{p["slug"]}.html"><img src="assets/work/{p["shots"][0][0]}.webp" alt="" width="{p["shots"][0][2]}" height="{p["shots"][0][3]}" loading="lazy" decoding="async"><span><small>Related project</small>{E(p["name"])}</span></a>' for p in projs[:1])
-        flip = " sx--flip" if n % 2 else ""
-        tone = " sx--light" if n in (1, 4) else ""
-        body += f'''<section class="sx{flip}{tone}" id="svc-{s["slug"]}" aria-labelledby="svc-{s["slug"]}-h"><div class="container">
-  <div class="sx__head"><span class="sx__num" aria-hidden="true">{s["num"]}</span><div>{label(f"Service {s['num']}")}<h2 id="svc-{s["slug"]}-h" class="sx__title" data-split>{E(s["title"])}</h2></div></div>
-  <div class="sx__grid">
-    <div class="sx__art clip-in" data-art>{SERVICE_ART[s["icon"]]()}</div>
-    <div class="sx__body">
-      <p class="sx__intro rv">{E(s["intro"])}</p>
-      <ul class="sx__caps rv-st">{caps}</ul>
-      <div class="sx__uses rv"><small>Practical examples</small><ul>{uses}</ul></div>
-      <div class="sx__aud rv"><small>Often for</small><div>{auds}</div></div>
-      {f'<div class="rv">{plinks}</div>' if plinks else ""}
-      <div class="btn-row rv">{btn("Explore " + s["title"], f"service-{s['slug']}.html", "dark" if tone else "")}{btn("Enquire", contact_href(s["slug"]), "blue")}</div>
+# ---------- Services page (premium, v4) ----------
+SVC_COPY = {
+ "web-mobile-development": ("Digital experiences designed to look exceptional, work seamlessly and grow with your ambitions.",
+    ["Business & corporate websites","Web applications","E-commerce","Android & iOS apps","UI/UX experiences"]),
+ "ai-machine-learning": ("Intelligent systems that understand, automate and help solve real-world problems.",
+    ["Generative AI apps","AI agents","Intelligent assistants","Chatbots","Machine learning","NLP & computer vision"]),
+ "custom-software-saas": ("Purpose-built software and scalable products engineered around the way your business works.",
+    ["Custom business software","SaaS platforms","ERP & CRM systems","Management applications","MVP development","Product engineering"]),
+ "automation-integration": ("Connected workflows that reduce repetitive work and make everyday operations smarter.",
+    ["Workflow automation","Business process automation","WhatsApp & email automation","API integrations","AI-powered workflows"]),
+ "cloud-devops": ("Reliable cloud infrastructure and deployment systems built for performance and growth.",
+    ["Cloud architecture","AWS solutions","Cloud deployment","Server management","CI/CD","Infrastructure optimization"]),
+ "data-digital-intelligence": ("Transforming complex information into meaningful insights and better decisions.",
+    ["Business intelligence","Data analytics","Interactive dashboards","Predictive analytics","Reporting & visualization"]),
+}
+SVC_SHORT = ["Web & Mobile","AI & ML","Software & SaaS","Automation","Cloud & DevOps","Data & Intelligence"]
+QUALITY = [("Understanding","We begin by understanding your goals and requirements."),
+           ("Thoughtful design","We focus on clarity, usability and purposeful experiences."),
+           ("Engineering quality","We prioritize clean implementation, reliability and performance."),
+           ("Continuous improvement","We refine, test and evolve solutions as needs change.")]
+SVC_STEPS = [("Discover","Understand the problem and goals."),("Strategize","Identify the right direction."),("Design","Shape the experience."),
+             ("Engineer","Build the solution."),("Validate","Test and refine."),("Launch & Evolve","Deploy and improve.")]
+IDEA_THEMES = [("New ideas","Have a concept for a website, application, platform or digital product?","Let's explore it."),
+               ("Research & experimentation","Exploring AI, machine learning, IoT, intelligent systems or another emerging technology?","Let's investigate what's possible."),
+               ("Innovation & development","Have a unique problem or an unconventional idea that needs engineering?","Let's work towards a practical solution.")]
+SVC_FAQ = [("What does CHAMSX develop?","CHAMSX develops websites, applications, AI solutions, custom software, automation systems, cloud infrastructure and data-driven products."),
+  ("Can I approach CHAMSX with just an idea?","Absolutely. You can approach us with an early concept, a business challenge or an initial research idea. We can discuss the possibilities and suitable next steps."),
+  ("Do you work with startups?","Yes. We can explore digital product ideas, MVPs and software solutions for startups and growing businesses."),
+  ("Can you help with research and emerging technologies?","Yes. We welcome conversations around research-driven ideas, experimentation and emerging technology applications."),
+  ("How does a project begin?","Start with an enquiry. We will understand your requirements, discuss the scope and propose an appropriate approach."),
+  ("How do I get an estimate?","Project estimates depend on the requirements, complexity and expected scope. Share your idea with us to begin the discussion.")]
+
+def vis_web():
+    page = lambda m: f'''<div class="vweb__page{m}"><div class="vweb__nav vc" style="--d:1;--tx:-60px;--ty:-30px"><b></b><span></span><span></span><span></span></div>
+      <div class="vweb__hero vc" style="--d:2;--tx:40px;--ty:-50px"><span class="t1"></span><span class="t2"></span><span class="bt"></span></div>
+      <div class="vweb__cards"><div class="vc" style="--d:3;--tx:-50px;--ty:60px"></div><div class="vc" style="--d:4;--tx:0;--ty:80px"></div><div class="vc" style="--d:5;--tx:60px;--ty:50px"></div></div>
+      <div class="vweb__split vc" style="--d:6;--tx:-40px;--ty:70px"><div class="vweb__img"></div><div class="vweb__txt"><span></span><span></span><span></span></div></div>
+      <div class="vweb__foot vc" style="--d:7;--tx:30px;--ty:60px"></div></div>'''
+    return f'''<div class="vis vweb" data-observe data-cycle="3800" aria-hidden="true">
+  <div class="vweb__browser vc" style="--d:0;--tx:0;--ty:30px"><div class="vweb__bar"><i></i><i></i><i></i><span></span></div>{page("")}</div>
+  <div class="vweb__phone"><div class="vweb__notch"></div>{page(" vweb__page--m")}</div>
+  <div class="vweb__chip vweb__chip--a">Responsive</div><div class="vweb__chip vweb__chip--b"><i></i><i></i></div>
+</div>'''
+
+def vis_ai():
+    ins = [(40,60),(40,120),(40,180),(40,240)]; h1 = [(130,90),(130,150),(130,210)]; core = (220,150); h2 = [(300,100),(300,200)]; outs = [(370,150)]
+    edges = [(a,b) for a in ins for b in h1] + [(a,core) for a in h1] + [(core,b) for b in h2] + [(a,outs[0]) for a in h2]
+    paths = "".join(f'<path id="vai-e{k}" class="vai__e" d="M{a[0]} {a[1]}L{b[0]} {b[1]}" pathLength="1" style="--d:{0.04*k:.2f}s"/>' for k,(a,b) in enumerate(edges))
+    pul = "".join(f'<circle r="0" class="vai__p"><set attributeName="r" to="2.6" begin="{1.2+k*0.37:.2f}s"/><animateMotion dur="{1.6+(k%4)*0.3:.1f}s" begin="{1.2+k*0.37:.2f}s" repeatCount="indefinite"><mpath href="#vai-e{k}"/></animateMotion></circle>' for k in range(0,len(edges),2))
+    nodes = "".join(f'<circle class="vai__n" cx="{x}" cy="{y}" r="7" style="--d:{0.3+k*0.06:.2f}s"/>' for k,(x,y) in enumerate(ins+h1+h2+outs))
+    return f'''<div class="vis vai" data-observe data-pointer aria-hidden="true"><svg viewBox="0 0 410 300">{paths}{pul}{nodes}
+  <g class="vai__core" style="--d:.9s"><circle cx="{core[0]}" cy="{core[1]}" r="34" class="vai__halo"/><circle cx="{core[0]}" cy="{core[1]}" r="22" class="vai__c"/>
+  <circle cx="{core[0]}" cy="{core[1]}" r="22" class="vai__ring"/><circle cx="{core[0]}" cy="{core[1]}" r="22" class="vai__ring vai__ring--2"/></g>
+  <text x="40" y="285" class="vai__t">INPUT</text><text x="220" y="285" class="vai__t" text-anchor="middle">PROCESS</text><text x="370" y="285" class="vai__t" text-anchor="end">OUTPUT</text></svg></div>'''
+
+def vis_software():
+    mods = ["Auth","API","Data","Billing","Admin","Reports"]
+    off = [(-80,-60,-12),(0,-90,8),(90,-50,14),(-90,50,10),(10,80,-10),(80,60,-14)]
+    m = "".join(f'<div class="vsw__m" style="--d:{k*0.12:.2f}s;--tx:{x}px;--ty:{y}px;--r:{r}deg"><i></i><span>{t}</span><b></b><b></b></div>' for k,(t,(x,y,r)) in enumerate(zip(mods,off)))
+    return f'''<div class="vis vsw" data-observe aria-hidden="true"><div class="vsw__grid">{m}</div>
+  <div class="vsw__core"><span>Unified platform</span><i></i></div><div class="vsw__links"><i></i><i></i><i></i></div></div>'''
+
+def vis_auto():
+    cols = ["Trigger","Process","AI step","Action","Output"]
+    lanes = ""
+    for L in range(3):
+        y = 60 + L*80
+        lanes += f'<path class="vau__path" d="M40 {y}H360" style="--l:{L}"/><path class="vau__flow" d="M40 {y}H360" style="--l:{L}"/>'
+        lanes += "".join(f'<g class="vau__n" style="--k:{k};--l:{L}" transform="translate({40+k*80} {y})"><rect x="-13" y="-13" width="26" height="26" rx="{13 if k in (0,4) else 3}"/>{"<path d=\"M-5 0l4 4 7-8\" class=\"vau__ok\"/>" if k==4 else ""}</g>' for k in range(5))
+    heads = "".join(f'<text x="{40+k*80}" y="18" text-anchor="middle" class="vau__t">{t.upper()}</text>' for k,t in enumerate(cols))
+    return f'<div class="vis vau" data-observe aria-hidden="true"><svg viewBox="0 0 400 260">{heads}{lanes}</svg></div>'
+
+def vis_cloud():
+    servers = lambda n: "".join(f'<div class="vcl__s" style="--i:{i}"><i></i></div>' for i in range(n))
+    return f'''<div class="vis vcl" data-observe aria-hidden="true">
+  <div class="vcl__scene"><div class="vcl__stack">
+    <div class="vcl__layer" style="--z:0"><span>Infrastructure</span>{servers(4)}</div>
+    <div class="vcl__layer" style="--z:1"><span>Services</span>{servers(3)}</div>
+    <div class="vcl__layer" style="--z:2"><span>Edge</span>{servers(2)}</div>
+    <i class="vcl__beam" style="--b:0"></i><i class="vcl__beam" style="--b:1"></i><i class="vcl__beam" style="--b:2"></i>
+  </div></div>
+  <div class="vcl__deploy"><small>Deployment</small>{"".join(f'<div class="vcl__step" style="--k:{k}"><span>{t}</span><i><b></b></i></div>' for k,t in enumerate(["Build","Test","Deploy"]))}</div>
+</div>'''
+
+def vis_data():
+    bars = "".join(f'<rect class="vda__bar" x="{14+k*22}" y="5" width="12" height="100" style="--h:{h};--d:{k*0.08:.2f}s"/>' for k,h in enumerate([.35,.55,.42,.7,.5,.82,.64,.9]))
+    return f'''<div class="vis vda" data-observe data-update aria-hidden="true">
+  <div class="vda__stream">{"".join(f'<i style="--k:{k}"></i>' for k in range(9))}</div>
+  <div class="vda__dash">
+    <div class="vda__kpis">{"".join(f'<div class="vda__kpi" style="--d:{k*0.12:.2f}s"><small></small><b></b><svg viewBox="0 0 60 18"><path d="M0 14L10 11L20 12L30 7L40 9L50 4L60 2" pathLength="1"/></svg></div>' for k in range(3))}</div>
+    <div class="vda__charts">
+      <div class="vda__panel"><svg viewBox="0 0 190 110" preserveAspectRatio="none">{bars}</svg></div>
+      <div class="vda__panel vda__panel--line"><svg viewBox="0 0 160 110"><path class="vda__area" d="M0 90L25 70L50 78L75 46L100 54L125 26L160 14V110H0Z"/><path class="vda__line" d="M0 90L25 70L50 78L75 46L100 54L125 26L160 14" pathLength="1"/><circle class="vda__dot" cx="160" cy="14" r="4"/></svg></div>
+      <div class="vda__panel vda__panel--ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="28" class="vda__track"/><circle cx="40" cy="40" r="28" class="vda__arc" pathLength="1"/></svg></div>
     </div>
   </div>
-</div></section>'''
-    body += f'<div class="container"><p class="support-note rv">{ic("check")}<span>{E(SUPPORT_NOTE)}</span></p></div>'
-    body += audience_block()
-    body += f'<section class="section"><div class="container"><div class="head"><div class="head__inner">{label("How we work")}<h2 class="h2" data-split>From Concept to Creation.</h2></div></div>{tabs_block()}</div></section>'
-    body += faq_block() + final_cta()
-    ld = {"@context":"https://schema.org","@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":f"{SITE_URL}/service-{s['slug']}.html","name":s["title"]} for i,s in enumerate(SERVICES)]}
-    page("services.html","Services","CHAMSX services: web and mobile development, AI and machine learning, custom software and SaaS, automation and integration, cloud and DevOps, and data intelligence, for individuals, startups and businesses of every size.","services.html",body,[ld, crumbs_ld([("Home",""),("Services","services.html")])])
+</div>'''
 
+SVC_VIS = [vis_web, vis_ai, vis_software, vis_auto, vis_cloud, vis_data]
+
+def svc_hero_vis():
+    n = 6; pts = [(50 + 40*math.cos(math.radians(-90 + k*60)), 50 + 40*math.sin(math.radians(-90 + k*60))) for k in range(n)]
+    lines = "".join(f'<line class="svh__l" data-k="{k}" x1="50" y1="50" x2="{x:.2f}" y2="{y:.2f}" pathLength="1" style="--k:{k}"/>' for k,(x,y) in enumerate(pts))
+    hexa = '<polygon class="svh__hex" points="' + " ".join(f"{x:.2f},{y:.2f}" for x,y in pts) + '" pathLength="1"/>'
+    nodes = "".join(f'<a class="svh__n" href="#svc-{s["slug"]}" data-k="{k}" style="left:{x:.2f}%;top:{y:.2f}%;--k:{k}"><span class="svh__cube"><i></i><i></i><i></i></span><small>{s["num"]}</small><b>{E(SVC_SHORT[k])}</b></a>' for k,((x,y),s) in enumerate(zip(pts,SERVICES)))
+    return f'''<div class="svh" data-svh><svg class="svh__svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="svh__ring"/>{hexa}{lines}</svg>
+  <div class="svh__core" data-ox-tilt>{ox3d("ox3d--svh", 10, "s")}</div>{nodes}</div>'''
+
+def quality_vis():
+    return '''<svg class="sq__svg" viewBox="0 0 320 320" aria-hidden="true">
+  <g class="sq__g" data-k="0"><rect x="70" y="70" width="180" height="180" class="gd"/><circle cx="160" cy="160" r="6" class="gb"/><path d="M160 70v-20M160 270v-20M70 160H50M270 160h-20" class="g"/></g>
+  <g class="sq__g" data-k="1"><rect x="70" y="70" width="180" height="180" class="g"/><path d="M70 104h180M128 104v146" class="g"/><rect x="146" y="124" width="84" height="38" class="gd"/><rect x="146" y="176" width="38" height="56" class="gd"/><rect x="192" y="176" width="38" height="56" class="gd"/><rect x="86" y="124" width="28" height="108" class="gd"/></g>
+  <g class="sq__g" data-k="2"><path d="M160 44L268 106V230L160 292L52 230V106Z" class="g"/><path d="M52 106L160 168L268 106M160 168V292" class="g"/><path d="M106 137L160 168L214 137" class="gd"/><path d="M160 106L214 137L160 168L106 137Z" class="gbf"/></g>
+  <g class="sq__g" data-k="3"><path d="M160 44L268 106V230L160 292L52 230V106Z" class="sq__fill"/><path d="M52 106L160 168L268 106M160 168V292" class="sq__edge"/><path d="M128 170l22 22 44-48" class="sq__check"/></g>
+</svg>'''
+
+def ideas_vis():
+    s = 0.27; tx, ty = 200 - 956*s/2, 200 - 810*s/2
+    xpts = [(int(a),int(b)) for poly in OX_DARK + [OX_LIGHT] for a,b in (p.split(",") for p in poly.split())]
+    xp = [(tx + x*s, ty + y*s) for x,y in xpts]
+    seen=set(); xp=[p for p in xp if not (round(p[0]),round(p[1])) in seen and not seen.add((round(p[0]),round(p[1])))]
+    branches = "".join(f'<path class="sid__br" d="M200 200L{x:.1f} {y:.1f}" pathLength="1" style="--k:{k}"/>' for k,(x,y) in enumerate(xp))
+    nodes = "".join(f'<circle class="sid__node" cx="{x:.1f}" cy="{y:.1f}" r="4" style="--k:{k}"/>' for k,(x,y) in enumerate(xp))
+    mesh = "".join(f'<path class="sid__mesh" d="M{xp[k][0]:.1f} {xp[k][1]:.1f}L{xp[(k+3)%len(xp)][0]:.1f} {xp[(k+3)%len(xp)][1]:.1f}" pathLength="1"/>' for k in range(len(xp)))
+    xs = f'<g transform="translate({tx:.1f} {ty:.1f}) scale({s})">' + "".join(f'<polygon class="sid__x sid__x--d" points="{p}"/>' for p in OX_DARK) + f'<polygon class="sid__x sid__x--l" points="{OX_LIGHT}"/></g>'
+    return f'''<svg class="sid__svg" viewBox="0 0 400 400" aria-hidden="true">
+  <g class="sid__g" data-k="0"><circle cx="200" cy="200" r="7" class="sid__seed"/></g>
+  <g class="sid__g" data-k="1"><circle cx="200" cy="200" r="40" class="sid__wave"/><circle cx="200" cy="200" r="80" class="sid__wave sid__wave--2"/></g>
+  <g class="sid__g" data-k="2">{branches}</g>
+  <g class="sid__g" data-k="3">{mesh}{nodes}</g>
+  <g class="sid__g" data-k="4">{xs}</g>
+</svg>'''
+
+def build_services():
+    hero = f'''<section class="svhero" aria-labelledby="sh-h" data-cursor-page>
+  <div class="abh__bg" aria-hidden="true"></div><span class="abh__trail" aria-hidden="true"></span>
+  <div class="container svhero__grid">
+    <div class="svhero__copy">{crumbs([("Home","index.html"),("Services",None)])}
+      <p class="label abh__label">What we do</p>
+      <h1 id="sh-h" class="abh__title svhero__title">{mline("Technology That")}{mline("Moves You Forward.", "Forward.")}</h1>
+      <p class="lead abh__lead">From ambitious ideas to intelligent digital products, we engineer technology that helps businesses build, automate and grow.</p>
+      <div class="btn-row abh__cta">{btn("Start a Project","contact.html","blue")}{btn("Explore Our Capabilities","#capabilities","ghost")}</div>
+      <p class="svhero__meta abh__cta"><b>06</b> Core capabilities <span></span> One technology vision</p>
+    </div>
+    <div class="svhero__vis">{svc_hero_vis()}</div>
+  </div>
+  <a class="abh__scroll" href="#capabilities" aria-label="Scroll to capabilities"><span>Scroll</span><i aria-hidden="true"></i></a>
+</section>'''
+    rail = "".join(f'<a href="#svc-{s["slug"]}" data-k="{k}"><span>{s["num"]}</span><b>{E(SVC_SHORT[k])}</b></a>' for k,s in enumerate(SERVICES))
+    rows = ""
+    for k, s in enumerate(SERVICES):
+        desc, caps = SVC_COPY[s["slug"]]
+        chips = "".join(f"<li>{E(c)}</li>" for c in caps)
+        rows += f'''<article class="sv{" sv--flip" if k % 2 else ""}" id="svc-{s["slug"]}" aria-labelledby="svc-{s["slug"]}-h">
+  <div class="sv__vis clip-in" data-par="{-0.05 if k % 2 else 0.05}">{SVC_VIS[k]()}</div>
+  <div class="sv__body"><p class="sv__num"><b>{s["num"]}</b> / 06</p>
+    <h3 id="svc-{s["slug"]}-h" class="sv__title" data-split>{E(s["title"])}</h3>
+    <p class="sv__desc rv">{E(desc)}</p><ul class="sv__caps rv-st">{chips}</ul>
+    <a class="sv__go rv" href="service-{s["slug"]}.html">Explore service {ARROW}</a></div>
+</article>'''
+    services = f'''<section class="svs" id="capabilities" aria-labelledby="svs-h"><div class="container">
+  <div class="svs__head">{label("Six core capabilities")}<h2 id="svs-h" class="h2" data-split>Everything You Need to Build What's Next.</h2>
+    <p class="lead rv">Six connected capabilities. One team focused on engineering better digital solutions.</p></div>
+  <div class="svs__wrap" data-svrail><nav class="svs__rail" aria-label="Services on this page"><i class="svs__line" aria-hidden="true"><i></i></i>{rail}</nav>
+    <div class="svs__list">{rows}</div></div>
+</div></section>'''
+    qitems = "".join(f'<li class="sq__it" data-k="{k}"><span>{k+1:02d}</span><h3>{E(t)}</h3><p>{E(d)}</p></li>' for k,(t,d) in enumerate(QUALITY))
+    quality = f'''<section class="sq" aria-labelledby="sq-h" data-scrolly="4"><div class="sq__sticky"><div class="container sq__grid">
+  <div class="sq__copy">{label("The quality behind our work")}<h2 id="sq-h" class="h2" data-split>Not Just Built. Thoughtfully Engineered.</h2>
+    <p class="lead rv">Every solution begins with understanding the problem and ends with a focus on quality, reliability and real-world usability.</p>
+    <ol class="sq__list">{qitems}</ol></div>
+  <div class="sq__vis"><div class="sq__frame">{quality_vis()}<p class="sq__cap"><span>Concept</span><span>Product</span><i><i></i></i></p></div></div>
+</div></div></section>'''
+    process = journey(SVC_STEPS, "From idea to launch", "From First Thought to What's Next.", "sp-h", "abp--svc")
+    themes = "".join(f'<li class="sid__th" tabindex="0"><span>{k+1:02d}</span><div><h3>{E(t)}</h3><p>{E(q)} <b>{E(a)}</b></p></div></li>' for k,(t,q,a) in enumerate(IDEA_THEMES))
+    ideas = f'''<section class="sid" id="ideas" aria-labelledby="sid-h" data-scrolly="5"><div class="container sid__grid">
+  <div class="sid__copy">{label("Ideas, research & innovation")}<h2 id="sid-h" class="h2" data-split>Have an Idea Beyond the Ordinary?</h2>
+    <p class="sid__statement reveal-words">An idea. A challenge. An unexplored possibility. CHAMSX is ready to explore what's possible with you.</p>
+    <p class="lead rv">Whether you're developing a new product, exploring an emerging technology, experimenting with AI or looking to turn a research concept into a practical solution, we are open to exploring innovative possibilities.</p>
+    <ol class="sid__themes rv-st">{themes}</ol>
+    <p class="sid__close rv">Your idea doesn't need to be fully developed. It just needs a starting point.</p>
+    <div class="btn-row rv">{btn("Discuss Your Idea","build-your-idea.html","blue")}{btn("Start a Project","contact.html","ghost")}</div></div>
+  <div class="sid__vis"><div class="sid__stick">{ideas_vis()}<p class="sid__cap"><span data-sid-cap>An idea</span></p></div></div>
+</div></section>'''
+    faqs = "".join(f'''<div class="acc__it"><h3><button type="button" class="acc__q" id="acc-q{k}" aria-expanded="false" aria-controls="acc-a{k}"><span class="acc__n">{k+1:02d}</span><span class="acc__t">{E(q)}</span><i aria-hidden="true"></i></button></h3>
+  <div class="acc__a" id="acc-a{k}" role="region" aria-labelledby="acc-q{k}"><div><p>{E(a)}</p></div></div></div>''' for k,(q,a) in enumerate(SVC_FAQ))
+    faq = f'''<section class="sfaq" aria-labelledby="sfaq-h"><div class="container sfaq__grid">
+  <div>{label("FAQ")}<h2 id="sfaq-h" class="h2" data-split>Questions Before We Build?</h2></div>
+  <div class="acc rv" data-acc>{faqs}</div>
+</div></section>'''
+    cta = f'''<section class="abend" aria-labelledby="send-h"><div class="abend__geo" aria-hidden="true"><span></span><span></span><span></span></div><div class="abend__glow" aria-hidden="true"></div>
+  <div class="container abend__in"><div class="abend__x" data-ox-tilt>{ox3d("ox3d--end", 12, "se")}</div>
+    <h2 id="send-h" class="display abend__title" data-observe>{mline("Have Something")}{mline("in Mind?", "in Mind?")}</h2>
+    <p class="lead rv">From a business challenge to an entirely new innovation, let's explore what technology can make possible.</p>
+    <div class="btn-row rv">{btn("Let's Build Your Idea","build-your-idea.html","blue")}{btn("Talk to CHAMSX","contact.html","ghost")}</div></div>
+</section>'''
+    body = hero + services + quality + process + ideas + faq + cta
+    ld = {"@context":"https://schema.org","@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":f"{SITE_URL}/service-{s['slug']}.html","name":s["title"]} for i,s in enumerate(SERVICES)]}
+    faq_ld = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in SVC_FAQ]}
+    page("services.html","Services","CHAMSX services: web and mobile development, AI and machine learning, custom software and SaaS, automation and integration, cloud and DevOps, and data and digital intelligence.","services.html",body,[ld, faq_ld, crumbs_ld([("Home",""),("Services","services.html")])])
+
+def build_service_pages():
     for i, s in enumerate(SERVICES):
         caps = "".join(f'<div class="cap"><span class="n">{k+1:02d}</span><h3>{E(t)}</h3><p>{E(d)}</p></div>' for k, (t, d) in enumerate(s["caps"]))
         outs = "".join(f'<div><span class="iso-ico">{iso_small(["spark","partner","scale"][k])}</span><h3>{E(t)}</h3><p>{E(d)}</p></div>' for k, (t, d) in enumerate(s["outcomes"]))
@@ -568,7 +731,7 @@ def ox3d(cls="", layers=14, gid="a"):
 
 def mline(txt, accent=None):
     inner = E(txt) if not accent else E(txt).replace(E(accent), f'<em>{E(accent)}</em>')
-    return f'<span class="ml"><span>{inner}</span></span>'
+    return f'<span class="ml"><span>{inner}</span> </span>'
 
 CHAMS_P = [("C","Conceptualize","Transforming ideas, challenges and opportunities into clear concepts and meaningful directions."),
            ("H","Harness","Harnessing technology, artificial intelligence, data and innovation to solve real-world problems."),
@@ -613,6 +776,20 @@ def chams_art(k):
       '<rect x="48" y="48" width="24" height="24" class="gbf"/><rect x="34" y="34" width="52" height="52" class="g"/><rect x="18" y="18" width="84" height="84" class="gd"/>'
     ]
     return f'<svg viewBox="0 0 120 120" class="abc__svg" aria-hidden="true">{arts[k]}</svg>'
+
+PGFX = ['<circle cx="60" cy="60" r="30" class="g"/><path d="M81 81l18 18" class="gb2"/><circle cx="60" cy="60" r="12" class="gd"/>',
+        '<path d="M20 100L60 20L100 100Z" class="g"/><circle cx="60" cy="20" r="7" class="gb"/><path d="M40 60h40" class="gd"/>',
+        '<rect x="18" y="26" width="84" height="68" rx="4" class="g"/><path d="M18 42h84" class="g"/><rect x="28" y="52" width="30" height="32" class="gbf"/><path d="M66 56h26M66 66h20M66 76h24" class="gd"/>',
+        '<path d="M40 34L18 60L40 86M80 34L102 60L80 86" class="g"/><path d="M68 26L52 94" class="gb2"/>',
+        '<circle cx="60" cy="60" r="40" class="g"/><path d="M40 62L54 76L82 46" class="gb2"/>',
+        '<path d="M60 100V36" class="g"/><path d="M60 18L82 46H38Z" class="gbf"/><path d="M30 100h60" class="gd"/><path d="M44 82l-14 18M76 82l14 18" class="g"/>']
+def journey(steps, lbl, heading, hid, cls=""):
+    pitems = "".join(f'''<li class="abp__st" data-k="{k}"><span class="abp__dot" aria-hidden="true"></span><span class="abp__n">{k+1:02d}</span><h3>{E(t)}</h3><p>{E(d)}</p></li>''' for k,(t,d) in enumerate(steps))
+    pg = "".join(f'<svg viewBox="0 0 120 120" class="abp__g" data-k="{k}" aria-hidden="true">{g}</svg>' for k,g in enumerate(PGFX))
+    return f'''<section class="abp {cls}" aria-labelledby="{hid}" data-scrolly="6"><div class="abp__sticky"><div class="container">
+  <div class="abp__head"><div>{label(lbl)}<h2 id="{hid}" class="h2" data-split>{E(heading)}</h2></div><div class="abp__gfx" aria-hidden="true">{pg}</div></div>
+  <div class="abp__track"><i class="abp__rail" aria-hidden="true"><i></i><b class="abp__pt"></b></i><ol class="abp__list">{pitems}</ol></div>
+</div></div></section>'''
 
 def build_about():
     # 1. Hero
@@ -716,7 +893,7 @@ def build_about():
     apos = [(4 + k*(92/(n-1)), 84 - (k/(n-1))**1.15*66) for k in range(n)]
     apath = "M" + " L".join(f"{x:.2f} {y:.2f}" for x,y in apos)
     anodes = "".join(f'<li class="abaud__node" style="left:{x:.2f}%;top:{y:.2f}%;--s:{0.55+k*0.06:.2f};--k:{k}"><i aria-hidden="true"></i><span>{E(t)}</span></li>' for k,((x,y),t) in enumerate(zip(apos,ABOUT_AUD)))
-    aud = f'''<section class="abaud" aria-labelledby="abaud-h" data-scrolly="1"><div class="container">
+    aud = f'''<section class="abaud" id="who-we-build-for" aria-labelledby="abaud-h" data-scrolly="1"><div class="container">
   <div class="head"><div class="head__inner">{label("Who we build for")}<h2 id="abaud-h" class="h2" data-split>Technology for Every Stage of Ambition.</h2>
     <p class="lead rv">Different ideas require different technology. CHAMSX works across a range of business stages and digital needs.</p></div></div>
   <div class="abaud__map"><svg class="abaud__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="abaud__base" d="{apath}"/><defs><clipPath id="abaud-c"><rect class="abaud__clip" x="-2" y="-5" width="0" height="110"/></clipPath></defs><path class="abaud__glow" d="{apath}" clip-path="url(#abaud-c)"/></svg>
@@ -724,18 +901,7 @@ def build_about():
     <ol class="abaud__nodes">{anodes}</ol></div>
 </div></section>'''
     # 9. How we work
-    pgfx = ['<circle cx="60" cy="60" r="30" class="g"/><path d="M81 81l18 18" class="gb2"/><circle cx="60" cy="60" r="12" class="gd"/>',
-            '<path d="M20 100L60 20L100 100Z" class="g"/><circle cx="60" cy="20" r="7" class="gb"/><path d="M40 60h40" class="gd"/>',
-            '<rect x="18" y="26" width="84" height="68" rx="4" class="g"/><path d="M18 42h84" class="g"/><rect x="28" y="52" width="30" height="32" class="gbf"/><path d="M66 56h26M66 66h20M66 76h24" class="gd"/>',
-            '<path d="M40 34L18 60L40 86M80 34L102 60L80 86" class="g"/><path d="M68 26L52 94" class="gb2"/>',
-            '<circle cx="60" cy="60" r="40" class="g"/><path d="M40 62L54 76L82 46" class="gb2"/>',
-            '<path d="M60 100V36" class="g"/><path d="M60 18L82 46H38Z" class="gbf"/><path d="M30 100h60" class="gd"/><path d="M44 82l-14 18M76 82l14 18" class="g"/>']
-    pitems = "".join(f'''<li class="abp__st" data-k="{k}"><span class="abp__dot" aria-hidden="true"></span><span class="abp__n">{k+1:02d}</span><h3>{E(t)}</h3><p>{E(d)}</p></li>''' for k,(t,d) in enumerate(ABOUT_STEPS))
-    pg = "".join(f'<svg viewBox="0 0 120 120" class="abp__g" data-k="{k}" aria-hidden="true">{g}</svg>' for k,g in enumerate(pgfx))
-    process = f'''<section class="abp" aria-labelledby="abp-h" data-scrolly="6"><div class="abp__sticky"><div class="container">
-  <div class="abp__head"><div>{label("How we work")}<h2 id="abp-h" class="h2" data-split>From Understanding to Engineering.</h2></div><div class="abp__gfx" aria-hidden="true">{pg}</div></div>
-  <div class="abp__track"><i class="abp__rail" aria-hidden="true"><i></i></i><ol class="abp__list">{pitems}</ol></div>
-</div></div></section>'''
+    process = journey(ABOUT_STEPS, "How we work", "From Understanding to Engineering.", "abp-h")
     # 10. Research
     chips = "".join(f'<li>{E(a)}</li>' for a in RESEARCH_AREAS)
     research = f'''<section class="abr" aria-labelledby="abr-h"><canvas data-ascii="wave" aria-hidden="true"></canvas><div class="abr__shade" aria-hidden="true"></div><div class="container abr__grid">
@@ -954,6 +1120,6 @@ def build_cms(cms_dir):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    build_home(); build_services(); build_work(); build_about(); build_idea(); build_contact(); build_legal(); build_404(); build_meta()
+    build_home(); build_services(); build_service_pages(); build_work(); build_about(); build_idea(); build_contact(); build_legal(); build_404(); build_meta()
     if len(sys.argv) > 2: build_cms(sys.argv[2])
     print("ok", len([f for f in os.listdir(OUT) if f.endswith(".html")]), "pages")

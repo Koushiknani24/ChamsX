@@ -720,5 +720,78 @@
     }
   })();
 
+
+  /* ---------- Services (v4): visual loops, pointer response, accordion ---------- */
+  (function () {
+    function whenVisible(el, cb) { var v = false; if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { v = en[0].isIntersecting; }, { threshold: .25 }).observe(el); return function () { return v && !document.hidden; }; }
+    // Web: desktop layout and phone take turns, unless the visitor is hovering
+    if (!reduce) document.querySelectorAll("[data-cycle]").forEach(function (el) {
+      var vis = whenVisible(el), host = el.closest(".sv") || el, hov = false;
+      host.addEventListener("pointerenter", function () { hov = true; }); host.addEventListener("pointerleave", function () { hov = false; });
+      setInterval(function () { if (vis() && !hov) el.classList.toggle("is-alt"); }, +el.getAttribute("data-cycle") || 4000);
+    });
+    // AI network: leans toward the pointer
+    if (!reduce && fine) document.querySelectorAll("[data-pointer]").forEach(function (el) {
+      var host = el.closest(".sv") || el;
+      host.addEventListener("pointermove", function (e) { var r = el.getBoundingClientRect(); el.style.setProperty("--mx", (((e.clientX - r.left) / r.width - .5) * 2).toFixed(2)); el.style.setProperty("--my", (((e.clientY - r.top) / r.height - .5) * 2).toFixed(2)); });
+      host.addEventListener("pointerleave", function () { el.style.setProperty("--mx", 0); el.style.setProperty("--my", 0); });
+    });
+    // Data: the dashboard refreshes while in view
+    if (!reduce) document.querySelectorAll("[data-update]").forEach(function (el) {
+      var vis = whenVisible(el), bars = el.querySelectorAll(".vda__bar");
+      setInterval(function () {
+        if (!vis()) return;
+        bars.forEach(function (b) { b.style.setProperty("--h", (.25 + Math.random() * .7).toFixed(2)); });
+        el.style.setProperty("--ring", (.15 + Math.random() * .45).toFixed(2));
+      }, 2600);
+    });
+    // Hero system: six elements drift with the pointer; the nearest connection lights up
+    document.querySelectorAll("[data-svh]").forEach(function (root) {
+      var nodes = root.querySelectorAll(".svh__n"), lines = root.querySelectorAll(".svh__l"), zone = root.closest("section") || root;
+      function light(k) { nodes.forEach(function (n, i) { n.classList.toggle("is-on", i === k); }); lines.forEach(function (l, i) { l.classList.toggle("is-on", i === k); }); }
+      nodes.forEach(function (n, i) { n.addEventListener("focus", function () { light(i); }); n.addEventListener("pointerenter", function () { light(i); }); });
+      if (reduce || !fine) return;
+      zone.addEventListener("pointermove", function (e) {
+        var r = root.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = e.clientX - cx, dy = e.clientY - cy;
+        var ang = Math.atan2(dy, dx) * 180 / Math.PI + 90; if (ang < 0) ang += 360;
+        light(Math.round(ang / 60) % 6);
+        nodes.forEach(function (n, i) { var d = 6 + (i % 3) * 3; n.style.setProperty("--px", (dx / r.width * d).toFixed(1) + "px"); n.style.setProperty("--py", (dy / r.height * d).toFixed(1) + "px"); });
+      });
+      zone.addEventListener("pointerleave", function () { light(-1); nodes.forEach(function (n) { n.style.setProperty("--px", "0px"); n.style.setProperty("--py", "0px"); }); });
+    });
+    // Ideas: caption follows the stage of the idea
+    var cap = document.querySelector("[data-sid-cap]");
+    if (cap) {
+      var words = ["An idea", "It expands", "Possibilities branch out", "A connected system", "A real digital possibility"], last = -1;
+      var host = cap.closest("[data-scrolly]");
+      addEventListener("scroll", function () { var on = host.querySelector(".sid__g.is-on"); var k = on ? +on.getAttribute("data-k") : 0; if (k !== last) { last = k; cap.textContent = words[k]; } }, { passive: true });
+    }
+    // Services rail: the active service lights up; the line follows the scroll
+    document.querySelectorAll("[data-svrail]").forEach(function (wrap) {
+      var links = wrap.querySelectorAll(".svs__rail a"), secs = wrap.querySelectorAll(".sv"), cur = -1;
+      function upd() {
+        var r = wrap.getBoundingClientRect(), mid = innerHeight * .5, k = 0;
+        wrap.style.setProperty("--p", Math.min(1, Math.max(0, (mid - r.top) / r.height)).toFixed(4));
+        secs.forEach(function (s, i) { if (s.getBoundingClientRect().top < mid) k = i; });
+        if (k === cur) return; cur = k;
+        links.forEach(function (a, i) { a.classList.toggle("is-on", i === k); a.classList.toggle("is-done", i < k); if (i === k) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      }
+      upd(); addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd);
+    });
+    // FAQ accordion: one open at a time, keyboard friendly
+    document.querySelectorAll("[data-acc]").forEach(function (acc) {
+      var qs = Array.prototype.slice.call(acc.querySelectorAll(".acc__q"));
+      function set(q, open) { q.setAttribute("aria-expanded", open ? "true" : "false"); q.closest(".acc__it").classList.toggle("is-open", open); }
+      qs.forEach(function (q, i) {
+        q.addEventListener("click", function () { var open = q.getAttribute("aria-expanded") !== "true"; qs.forEach(function (o) { set(o, false); }); set(q, open); });
+        q.addEventListener("keydown", function (e) {
+          var j = null;
+          if (e.key === "ArrowDown") j = (i + 1) % qs.length; else if (e.key === "ArrowUp") j = (i + qs.length - 1) % qs.length; else if (e.key === "Home") j = 0; else if (e.key === "End") j = qs.length - 1;
+          if (j !== null) { e.preventDefault(); qs[j].focus(); }
+        });
+      });
+    });
+  })();
+
   document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();

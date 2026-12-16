@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    { "source": "/industries", "destination": "/services.html#every-stage", "permanent": true },
-    { "source": "/industries.html", "destination": "/services.html#every-stage", "permanent": true },
+    { "source": "/industries", "destination": "/about.html#who-we-build-for", "permanent": true },
+    { "source": "/industries.html", "destination": "/about.html#who-we-build-for", "permanent": true },
     { "source": "/work-business-management-dashboard.html", "destination": "/work.html", "permanent": true },
     { "source": "/work-ai-business-assistant.html", "destination": "/work.html", "permanent": true },
     { "source": "/work-custom-booking-platform.html", "destination": "/work.html", "permanent": true },
