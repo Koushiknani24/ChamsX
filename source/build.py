@@ -1098,18 +1098,19 @@ def inv_network():
             f'<div class="ivn__nodes">{btns}</div></div>'
             f'<p class="ivn__cap" aria-live="polite"><span>Focus</span> <b data-ivn-cap>{E(INV_NET[0][2])}</b></p></div>')
 
-def inv_paper():
-    t = PAPER["title"]; main_t, _, sub_t = t.partition(":")
+def inv_paper(P=None, top="ISED 2026", pill="Accepted for presentation", pipe=("Sources", "Aggregate", "Cluster", "Summarize", "Credibility"),
+              heights=(38, 62, 48, 80, 66, 92, 74), line="0,34 16,26 32,29 48,16 64,19 80,8 100,11"):
+    P = P or PAPER
+    t = P["title"]; main_t, _, sub_t = t.partition(":")
     lines = lambda n, cls="": "".join(f'<i class="ivp__ln {cls}" style="--w:{w}%;--d:{k*0.09:.2f}s"></i>' for k, w in enumerate([96, 88, 93, 72, 90, 84, 60][:n]))
-    pipe = ["Sources", "Aggregate", "Cluster", "Summarize", "Credibility"]
     diagram = '<div class="ivp__dia">' + "".join(f'<span style="--d:{k*0.12:.2f}s">{s}</span>' for k, s in enumerate(pipe)) + '</div>'
-    bars = "".join(f'<i style="--h:{h}%;--d:{k*0.07:.2f}s"></i>' for k, h in enumerate([38, 62, 48, 80, 66, 92, 74]))
+    bars = "".join(f'<i style="--h:{h}%;--d:{k*0.07:.2f}s"></i>' for k, h in enumerate(heights))
     return f'''<div class="ivp__stage" data-ivp><div class="ivp__stack" data-ivp-stack>
   <div class="ivp__sheet ivp__sheet--3" data-ivp-sheet="2" aria-hidden="true"><b class="ivp__mono">References</b>{lines(7, "is-thin")}{lines(5, "is-thin")}</div>
-  <div class="ivp__sheet ivp__sheet--2" data-ivp-sheet="1" aria-hidden="true"><b class="ivp__mono">Fig. 1</b><div class="ivp__chart">{bars}<svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="0,34 16,26 32,29 48,16 64,19 80,8 100,11" /></svg></div>{lines(4, "is-thin")}</div>
+  <div class="ivp__sheet ivp__sheet--2" data-ivp-sheet="1" aria-hidden="true"><b class="ivp__mono">Fig. 1</b><div class="ivp__chart">{bars}<svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="{line}" /></svg></div>{lines(4, "is-thin")}</div>
   <article class="ivp__sheet ivp__sheet--1" data-ivp-sheet="0">
-    <div class="ivp__top"><span class="ivp__mono">ISED 2026</span><span class="ivp__pill">Accepted for presentation</span></div>
-    <span class="ivp__mono ivp__pid">Paper ID {E(PAPER["pid"])}</span>
+    <div class="ivp__top"><span class="ivp__mono">{E(top)}</span><span class="ivp__pill">{E(pill)}</span></div>
+    <span class="ivp__mono ivp__pid">Paper ID {E(P["pid"])}</span>
     <p class="ivp__title">{E(main_t)}<span>{E(sub_t.strip())}</span></p>
     <div class="ivp__auth" aria-hidden="true"><i></i><i></i><i></i></div>
     <b class="ivp__mono" aria-hidden="true">Abstract</b>
@@ -1121,89 +1122,31 @@ def inv_paper():
 PAPER2 = dict(
   title="Machine Learning-Based Student Performance Prediction: A Comparative Study Using Ensemble Methods and Explainable AI",
   conf="14th International Conference on Intelligent Systems and Embedded Design (ISED-2026)", venue="NIT Warangal, India", pid="1281",
-  domain="Machine Learning · Educational Data Mining · Explainable AI", presenter="Jaggupalli Deepak Varaha Venkat Sai",
-  desc="A collaborative research project exploring machine learning and ensemble-based approaches for predicting student academic performance. The study compares multiple classification methods and uses Explainable AI (SHAP) to understand the factors behind each prediction.",
-  highlights=["Prediction across three categories: Low, Medium and High", "Random Forest, Logistic Regression and XGBoost compared",
-              "Ensemble learning and regression-assisted ordinal thresholds", "Class imbalance handled with SMOTE",
-              "Leakage-aware data preprocessing", "Explainable AI with SHAP"])
-# Illustrative only: model names come from the study, the shapes and bar lengths do not show its results.
-IVR_MODELS = [("rf", "Random Forest"), ("lr", "Logistic Regression"), ("xgb", "XGBoost"), ("ens", "Ensemble")]
-IVR_SHAP = [  # per-row illustrative impact for each model
-  {"rf": .92, "lr": .7, "xgb": .96, "ens": .9}, {"rf": .62, "lr": .55, "xgb": .58, "ens": .6},
-  {"rf": -.48, "lr": -.62, "xgb": -.44, "ens": -.5}, {"rf": .34, "lr": .42, "xgb": .38, "ens": .36},
-  {"rf": -.26, "lr": -.18, "xgb": -.3, "ens": -.24}, {"rf": .16, "lr": -.12, "xgb": .2, "ens": .14}]
-
-def ivr_visual():
-    W, H = 300, 210
-    def bound(model, x0, x1, ph):
-        pts = []
-        for k in range(0, 22):
-            y = H * k / 21; x = x0 + (x1 - x0) * y / H
-            if model == "rf": x = round((x0 + (x1 - x0) * (round(y / 30) * 30) / H) / 24) * 24 + 6; y = y
-            elif model == "xgb": x += 13 * _m.sin(y / H * _m.pi * 1.6 + ph)
-            elif model == "ens": x += 6 * _m.sin(y / H * _m.pi + ph)
-            pts.append((round(x, 1), round(y, 1)))
-        if model == "rf":  # turn the samples into a staircase
-            st = [pts[0]]
-            for a, b in zip(pts, pts[1:]):
-                st += [(b[0], a[1]), b]
-            pts = st
-        return pts
-    groups = ""
-    for m, _ in IVR_MODELS:
-        b1, b2 = bound(m, 34, 150, .3), bound(m, 140, 268, 1.1)
-        P = lambda ps: " ".join(f"{x},{y}" for x, y in ps)
-        low = [(0, 0)] + b1 + [(0, H)]
-        mid = b1 + b2[::-1]
-        high = b2 + [(W, H), (W, 0)]
-        groups += (f'<g class="ivr__m" data-m="{m}"><polygon points="{P(low)}" class="ivr__rg ivr__rg--l"/><polygon points="{P(mid)}" class="ivr__rg ivr__rg--m"/>'
-                   f'<polygon points="{P(high)}" class="ivr__rg ivr__rg--h"/><polyline points="{P(b1)}" class="ivr__bd"/><polyline points="{P(b2)}" class="ivr__bd ivr__bd--g"/></g>')
-    rnd = random.Random(1281); pts = ""
-    for cls, (cx, cy) in (("l", (62, 150)), ("m", (150, 108)), ("h", (238, 62))):
-        for _ in range(15):
-            x, y = cx + rnd.gauss(0, 26), cy + rnd.gauss(0, 22)
-            pts += f'<circle cx="{min(max(x,6),W-6):.0f}" cy="{min(max(y,6),H-6):.0f}" r="3.4" class="ivr__pt ivr__pt--{cls}"/>'
-    rows = ""
-    for n, vals in enumerate(IVR_SHAP):
-        v = vals["rf"]; data = " ".join(f'data-{m}="{vals[m]}"' for m, _ in IVR_MODELS)
-        rows += f'<li><span>F{n+1}</span><b><i {data} class="{"is-neg" if v < 0 else ""}" style="transform:scaleX({v})"></i></b></li>'
-    tabs = "".join(f'<button type="button" class="ivr__tab{" is-on" if i == 0 else ""}" data-model="{m}" aria-pressed="{"true" if i == 0 else "false"}" data-cursor-label="Compare">{E(t)}</button>' for i, (m, t) in enumerate(IVR_MODELS))
-    return f'''<div class="ivr__stage" data-ivr-vis data-model="rf">
-  <div class="ivr__panel">
-    <div class="ivr__top"><span class="ivp__mono">ISED-2026 · Paper ID {E(PAPER2["pid"])}</span><span class="ivr__tag">Illustration</span></div>
-    <div class="ivr__tabs" role="group" aria-label="Compare the models in the study">{tabs}</div>
-    <div class="ivr__plot" aria-hidden="true"><svg viewBox="0 0 {W} {H}" preserveAspectRatio="none">{groups}<g class="ivr__pts">{pts}</g></svg>
-      <span class="ivr__ax ivr__ax--y">Ordinal score</span><span class="ivr__lg"><i class="l"></i>Low<i class="m"></i>Medium<i class="h"></i>High</span></div>
-    <div class="ivr__shap" aria-hidden="true"><span class="ivp__mono">SHAP · feature impact</span><ul>{rows}</ul></div>
-  </div>
-</div>'''
+  presenter="Jaggupalli Deepak Varaha Venkat Sai",
+  lead="A research collaboration on predicting student performance with machine learning, ensemble methods and Explainable AI.",
+  areas=["Machine Learning", "Educational Data Mining", "Explainable AI", "Ensemble Methods", "Random Forest", "Logistic Regression", "XGBoost", "SMOTE", "SHAP"])
 
 def inv_research2():
-    main_t, _, sub_t = PAPER2["title"].partition(":")
-    hl = "".join(f"<li>{E(x)}</li>" for x in PAPER2["highlights"])
-    return f'''<article class="ivr" data-ivr aria-labelledby="ivr-h">
-  <div class="ivr__grid">
-    <div class="ivr__text">
-      <p class="inv-label" data-inv-label><i class="inv-line"></i><span data-inv-chars>Research collaboration 02</span></p>
-      <h3 id="ivr-h" class="ivr__h" data-inv-head>{E(main_t)}</h3>
-      <p class="ivr__sub" data-inv-fade>{E(sub_t.strip())}</p>
-      <p class="ivr__attr" data-inv-fade><i aria-hidden="true"></i>Research conducted in collaboration with CHAMSX.</p>
-      <p class="ivr__lead" data-inv-fade>{E(PAPER2["desc"])}</p>
-      <dl class="ivp__meta ivr__meta" data-inv-fade>
-        <div><dt>Conference</dt><dd>{E(PAPER2["conf"])}</dd></div>
-        <div><dt>Venue</dt><dd>{E(PAPER2["venue"])}</dd></div>
-        <div><dt>Paper ID</dt><dd>{E(PAPER2["pid"])}</dd></div>
-        <div><dt>Domain</dt><dd>{E(PAPER2["domain"])}</dd></div>
-        <div><dt>Presenter</dt><dd>{E(PAPER2["presenter"])}, with the paper's co-authors</dd></div>
-        <div><dt>CHAMSX role</dt><dd>Research collaboration</dd></div>
-      </dl>
-    </div>
-    <div class="ivr__side">
-      {ivr_visual()}
-      <div class="ivr__hl" data-inv-fade><span class="ivp__mono">Research highlights</span><ul>{hl}</ul></div>
-    </div>
+    vis = inv_paper(PAPER2, top="ISED 2026", pill="Research collaboration", pipe=("Data", "Preprocess", "SMOTE", "Ensemble", "SHAP"),
+                    heights=(84, 66, 52, 40, 30, 22, 14), line="0,30 16,27 32,22 48,18 64,13 80,10 100,7")
+    areas = "".join(f"<li>{E(a)}</li>" for a in PAPER2["areas"])
+    return f'''<article class="ivr" aria-labelledby="ivr-h"><div class="ivp__grid">
+  <div class="ivp__vis">{vis}</div>
+  <div class="ivp__text"><p class="inv-label" data-inv-label><i class="inv-line"></i><span data-inv-chars>Research collaboration</span></p>
+    <h3 id="ivr-h" class="ivp__h" data-inv-head>Research in Collaboration.</h3>
+    <p class="ivp__lead" data-inv-fade>{E(PAPER2["lead"])}</p>
+    <dl class="ivp__meta" data-inv-fade>
+      <div><dt>Paper</dt><dd>{E(PAPER2["title"])}</dd></div>
+      <div><dt>Paper ID</dt><dd>{E(PAPER2["pid"])}</dd></div>
+      <div><dt>Conference</dt><dd>{E(PAPER["conf"])}</dd></div>
+      <div><dt>Host</dt><dd>{E(PAPER["inst"])}</dd></div>
+      <div><dt>Status</dt><dd class="ivp__st">Research conducted in collaboration with CHAMSX</dd></div>
+    </dl>
+    <p class="ivp__note" data-inv-fade>Presented by {E(PAPER2["presenter"])} with the paper's co-authors. CHAMSX took part as a research collaborator.</p>
+    <ul class="ivp__areas" data-inv-fade aria-label="Research areas and methods">{areas}</ul>
+    <div class="btn-row" data-inv-fade><a class="ivp__link" href="{PAPER["url"]}" target="_blank" rel="noopener" data-cursor-label="Visit">Conference website {EXT}</a></div>
   </div>
-</article>'''
+</div></article>'''
 
 def build_innovation():
     stages = "".join(f'''<li class="ivj__st" data-k="{n}">
