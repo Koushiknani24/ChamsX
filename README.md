@@ -34,6 +34,9 @@ The site deploys from the repository root with no build command:
 - The CHAMSX logo (`assets/brand/chamsx-logo.png`, the official transparent artwork) and the icons made from it are final. Do not redraw or recolour them.
 - Emails load the logo from `SITE_URL/assets/brand/chamsx-logo-email.png` (`SITE_URL` defaults to https://chamsx.vercel.app).
 - Animations respect the operating system's reduced-motion setting.
+- The Innovation page (`innovation.html`) is the only page that loads GSAP, ScrollTrigger and SplitText (`assets/vendor/`, GSAP standard no-charge license) and `assets/js/innovation.js`. Its 3D hero (`assets/js/inv-hero.min.js`, three.js r187, MIT) loads only when the hero is on screen, never with reduced motion, and falls back to a static drawing without WebGL. To change the 3D scene, edit `source/js/inv-hero.src.js` and rebuild it in a scratch folder:
+  `npm i three@0.187.0 esbuild && npx esbuild inv-hero.src.js --bundle --minify --format=iife --global-name=CXInvHero --target=es2019 --outfile=assets/js/inv-hero.min.js`
+- `/build-your-idea.html` redirects to `/innovation.html` (see `vercel.json`).
 
 ## Contact form and email (Resend)
 The form posts JSON to `/api/contact`. The function then sends two emails:

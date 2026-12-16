@@ -27,10 +27,10 @@ def btn(label, href, kind="", extra=""):
     return f'<a class="{cls}" href="{href}"{extra}><span class="btn__icon">{CHEV}{CHEV}</span><span class="btn__label">{E(label)}</span></a>'
 def label(t): return f'<p class="label">{E(t)}</p>'
 
-NAV = [("Home","index.html"),("About Us","about.html"),("Services","services.html"),("Our Work","work.html"),("Let's Build Your Idea","build-your-idea.html"),("Contact","contact.html")]
+NAV = [("Home","index.html"),("About Us","about.html"),("Services","services.html"),("Our Work","work.html"),("Innovation","innovation.html"),("Contact","contact.html")]
 SEARCH = '<meta name="claude:search" content="A dark, premium multi-page company website for CHAMSX, an AI-first software development company. Visitors browse six services, business types served, genuine projects with screenshots, a founder profile, a research partner and a project enquiry form. Isometric block-field hero, ASCII art animations, mono labels and electric-blue Forward X logo, similar to a modern AI agency template.">\n'
 
-def head(title, desc, path, lds=None, og_type="website"):
+def head(title, desc, path, lds=None, og_type="website", scripts=""):
     url = SITE_URL + "/" + ("" if path == "index.html" else path)
     full = title if title.startswith("CHAMSX") else f"{title} | CHAMSX"
     ld = "".join(f'<script type="application/ld+json">{json.dumps(b, ensure_ascii=False)}</script>\n' for b in (lds or []))
@@ -57,7 +57,7 @@ def head(title, desc, path, lds=None, og_type="website"):
 {ld}<script src="assets/js/config.js"></script>
 <script src="assets/vendor/lenis.min.js" defer></script>
 <script src="assets/js/main.js" defer></script>
-</head>
+{scripts}</head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="loader" aria-hidden="true">{FX("loader__x")}<span class="loader__brand">CHAMSX / BUILD. AUTOMATE. GROW.</span><span class="loader__count">000</span><span class="loader__bar"></span></div>
@@ -93,7 +93,7 @@ def header(current):
 
 def footer():
     svc = "".join(f'<li><a href="service-{s["slug"]}.html">{E(s["title"])}</a></li>' for s in SERVICES)
-    quick = "".join(f'<li><a href="{h}">{t}</a></li>' for t, h in [("Home","index.html"),("About","about.html"),("Services","services.html"),("Our Work","work.html"),("Let's Build Your Idea","build-your-idea.html"),("Contact","contact.html")])
+    quick = "".join(f'<li><a href="{h}">{t}</a></li>' for t, h in [("Home","index.html"),("About","about.html"),("Services","services.html"),("Our Work","work.html"),("Innovation","innovation.html"),("Contact","contact.html")])
     assoc = f'<div class="footer__assoc"><span>Research partner</span><a href="{GARRF["url"]}" target="_blank" rel="noopener">{E(GARRF["name"])} ({GARRF["short"]}) {EXT}</a></div>'
     return f'''<footer class="footer">
   <div class="container">
@@ -120,8 +120,8 @@ def footer():
 </html>
 '''
 
-def page(path, title, desc, current, body, lds=None, og_type="website"):
-    open(os.path.join(OUT, path), "w").write(head(title, desc, path, lds, og_type) + header(current) + f'<main id="main">\n{body}\n</main>\n' + footer())
+def page(path, title, desc, current, body, lds=None, og_type="website", scripts=""):
+    open(os.path.join(OUT, path), "w").write(head(title, desc, path, lds, og_type, scripts) + header(current) + f'<main id="main">\n{body}\n</main>\n' + footer())
 
 def crumbs(items):
     return '<ol class="crumbs">' + "".join(f'<li><a href="{h}">{E(t)}</a></li>' if h else f'<li aria-current="page">{E(t)}</li>' for t, h in items) + '</ol>'
@@ -281,7 +281,7 @@ def final_cta():
   <div class="container">{label("Start a conversation")}
     <h2 id="cta-h" class="display" data-split>Let's Build What's Next.</h2>
     <p class="lead rv">Have a business challenge, a product idea or an ambitious technology vision? Let's discuss how CHAMSX can bring it to life.</p>
-    <div class="btn-row rv">{btn("Start a Project","contact.html","blue")}{btn("Discuss Your Idea","build-your-idea.html","ghost")}</div>
+    <div class="btn-row rv">{btn("Start a Project","contact.html","blue")}{btn("Discuss Your Idea","innovation.html","ghost")}</div>
   </div>
 </section>'''
 
@@ -345,7 +345,7 @@ def build_home():
 </div></section>
 
 <section class="section section--dots" aria-labelledby="idea-h"><div class="container">
-  <div class="head"><div class="head__inner">{label("Have an idea?")}<h2 id="idea-h" class="h2" data-split>Have an Idea? Let's Build Something Extraordinary.</h2><p class="lead rv">Every great product begins with an idea. Whether you are an entrepreneur with a new concept, a startup looking to develop an MVP or a business exploring an innovative digital solution, CHAMSX can help turn your vision into a real product.</p></div><div class="head__aside rv">{btn("Discuss Your Idea","build-your-idea.html","blue")}</div></div>
+  <div class="head"><div class="head__inner">{label("Have an idea?")}<h2 id="idea-h" class="h2" data-split>Have an Idea? Let's Build Something Extraordinary.</h2><p class="lead rv">Every great product begins with an idea. Whether you are an entrepreneur with a new concept, a startup looking to develop an MVP or a business exploring an innovative digital solution, CHAMSX can help turn your vision into a real product.</p></div><div class="head__aside rv">{btn("Discuss Your Idea","innovation.html","blue")}</div></div>
   {node_flow()}
 </div></section>
 
@@ -585,7 +585,7 @@ def build_services():
     <p class="lead rv">Whether you're developing a new product, exploring an emerging technology, experimenting with AI or looking to turn a research concept into a practical solution, we are open to exploring innovative possibilities.</p>
     <ol class="sid__themes rv-st">{themes}</ol>
     <p class="sid__close rv">Your idea doesn't need to be fully developed. It just needs a starting point.</p>
-    <div class="btn-row rv">{btn("Discuss Your Idea","build-your-idea.html","blue")}{btn("Start a Project","contact.html","ghost")}</div></div>
+    <div class="btn-row rv">{btn("Discuss Your Idea","innovation.html","blue")}{btn("Start a Project","contact.html","ghost")}</div></div>
   <div class="sid__vis"><div class="sid__stick">{ideas_vis()}<p class="sid__cap"><span data-sid-cap>An idea</span></p></div></div>
 </div></section>'''
     faqs = "".join(f'''<div class="acc__it"><h3><button type="button" class="acc__q" id="acc-q{k}" aria-expanded="false" aria-controls="acc-a{k}"><span class="acc__n">{k+1:02d}</span><span class="acc__t">{E(q)}</span><i aria-hidden="true"></i></button></h3>
@@ -598,7 +598,7 @@ def build_services():
   <div class="container abend__in"><div class="abend__x" data-ox-tilt>{ox3d("ox3d--end", 12, "se")}</div>
     <h2 id="send-h" class="display abend__title" data-observe>{mline("Have Something")}{mline("in Mind?", "in Mind?")}</h2>
     <p class="lead rv">From a business challenge to an entirely new innovation, let's explore what technology can make possible.</p>
-    <div class="btn-row rv">{btn("Let's Build Your Idea","build-your-idea.html","blue")}{btn("Talk to CHAMSX","contact.html","ghost")}</div></div>
+    <div class="btn-row rv">{btn("Let's Build Your Idea","innovation.html","blue")}{btn("Talk to CHAMSX","contact.html","ghost")}</div></div>
 </section>'''
     body = hero + services + quality + process + ideas + faq + cta
     ld = {"@context":"https://schema.org","@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":f"{SITE_URL}/service-{s['slug']}.html","name":s["title"]} for i,s in enumerate(SERVICES)]}
@@ -800,7 +800,7 @@ def build_about():
       <p class="label abh__label">About CHAMSX</p>
       <h1 id="ah-h" class="abh__title">{mline("Engineering Possibilities.")}{mline("Creating What Comes Next.", "Comes Next.")}</h1>
       <p class="lead abh__lead">CHAMSX is an AI-first software and technology company building intelligent digital solutions that help transform ideas, simplify operations and create new possibilities through technology.</p>
-      <div class="btn-row abh__cta">{btn("Explore Our Story","#story","blue")}{btn("Let's Build Your Idea","build-your-idea.html","ghost")}</div>
+      <div class="btn-row abh__cta">{btn("Explore Our Story","#story","blue")}{btn("Let's Build Your Idea","innovation.html","ghost")}</div>
     </div>
     <div class="abh__vis" data-ox-tilt>{ox3d("ox3d--hero", 16, "h")}</div>
   </div>
@@ -944,7 +944,7 @@ def build_about():
   <div class="container abend__in"><div class="abend__x" data-ox-tilt>{ox3d("ox3d--end", 12, "e")}</div>
     <h2 id="abend-h" class="display abend__title" data-observe>{mline("Possibilities Don't")}{mline("Build Themselves.", "Themselves.")}</h2>
     <p class="lead rv">Have an idea, a challenge or a vision for something better? Let's turn it into technology that moves you forward.</p>
-    <div class="btn-row rv">{btn("Let's Build Your Idea","build-your-idea.html","blue")}{btn("Explore Our Services","services.html","ghost")}</div></div>
+    <div class="btn-row rv">{btn("Let's Build Your Idea","innovation.html","blue")}{btn("Explore Our Services","services.html","ghost")}</div></div>
 </section>'''
     body = hero + who + chams + xph + vm + values + svcs + aud + process + research + garrf + founder + cta
     person = {"@context":"https://schema.org","@type":"Person","name":"Koushik Vulli","worksFor":{"@type":"Organization","name":"CHAMSX"},"sameAs":[LINKEDIN]}
@@ -953,58 +953,267 @@ def build_about():
     page("about.html","About Us","About CHAMSX: an AI-first software and technology company. Our story, the meaning of CHAMS and X, vision, values, research and the GARRF research partnership.","about.html",body,[ORG_LD, person, paper_ld, crumbs_ld([("Home",""),("About Us","about.html")])])
 
 
-def idea_visual():
-    """Seven layered geometric states: an idea grows into a connected product system."""
-    ring = "".join(f'<circle class="iv__sat" cx="{50+30*__import__("math").cos(a)}" cy="{50+30*__import__("math").sin(a)}" r="3.2"/>' for a in [k*1.0472 for k in range(6)])
-    spokes = "".join(f'<path class="iv__spoke" d="M50 50 L{50+30*__import__("math").cos(a):.2f} {50+30*__import__("math").sin(a):.2f}" pathLength="1"/>' for a in [k*1.0472 for k in range(6)])
-    grid = "".join(f'<rect class="iv__cell" x="{36+c*10}" y="{36+r*10}" width="8" height="8" style="--k:{r*3+c}"/>' for r in range(3) for c in range(3))
-    orbit = "".join(f'<rect class="iv__mod" x="{50+42*__import__("math").cos(a)-4:.2f}" y="{50+42*__import__("math").sin(a)-4:.2f}" width="8" height="8" style="--k:{k}"/>' for k, a in enumerate([k*0.7854+0.39 for k in range(8)]))
-    return f'''<div class="iv" data-iv data-stage="0" aria-hidden="true">
-  <svg viewBox="0 0 100 100">
-    <circle class="iv__halo" cx="50" cy="50" r="46"/>
-    <g class="iv__l iv__l--grow">{orbit}</g>
-    <g class="iv__l iv__l--launch"><circle class="iv__orbit" cx="50" cy="50" r="42" pathLength="1"/></g>
-    <g class="iv__l iv__l--eng">{grid}</g>
-    <g class="iv__l iv__l--design"><rect class="iv__frame" x="30" y="30" width="40" height="40" pathLength="1"/></g>
-    <g class="iv__l iv__l--research">{spokes}{ring}</g>
-    <g class="iv__l iv__l--disc"><circle class="iv__disc" cx="50" cy="50" r="18" pathLength="1"/></g>
-    <circle class="iv__seed" cx="50" cy="50" r="4"/>
-  </svg>
-  <div class="iv__x" data-fx>{FX("fx--iv")}</div>
-</div>'''
+# ---------- Innovation page (replaces Let's Build Your Idea) ----------
+import math as _m
 
-def build_idea():
-    stages = "".join(f'''<article class="ist" data-ist="{n}" id="stage-{t.lower()}">
-  <span class="ist__n">{n+1:02d} / 07</span><span class="ist__ico">{ic(i)}</span>
-  <h3 class="ist__t">{E(t)}</h3><p>{E(d)}</p>
-</article>''' for n, (i, t, d) in enumerate(JOURNEY))
-    dots = "".join(f'<button type="button" class="ip__dot{" is-on" if n == 0 else ""}" data-go="{n}" aria-label="Go to stage {n+1}: {E(t)}"><span>{E(t)}</span></button>' for n, (_, t, _) in enumerate(JOURNEY))
-    kinds = "".join(f"<li>{E(x)}</li>" for x in IDEA_LIST)
-    body = f'''<section class="ihero" aria-labelledby="ih-h"><canvas data-blocks="calm" aria-hidden="true"></canvas><div class="ihero__shade"></div><div class="container">
-  {crumbs([("Home","index.html"),("Let's Build Your Idea",None)])}{label("Let's build your idea")}
-  <h1 id="ih-h" class="ihero__title" data-split>Every Great Product Begins With an <span class="accent">Idea.</span></h1>
-  <p class="lead fade-up d1">Bring a thought, a sketch or a problem worth solving. Scroll to watch an idea grow, stage by stage, into a connected product.</p>
-  <div class="btn-row fade-up d2">{btn("Bring Your Idea to Life", contact_href(None, "Startup"), "blue")}{btn("See the journey","#journey","ghost")}</div>
-  <ul class="ihero__kinds fade-up d3">{kinds}</ul>
-</div></section>
-<section class="ijourney" id="journey" aria-labelledby="ij-h"><div class="container">
-  <h2 id="ij-h" class="sr-only">From idea to growth in seven stages</h2>
-  <div class="ijourney__grid">
-    <div class="ijourney__stick"><div class="ijourney__vis">{idea_visual()}
-      <div class="ip" role="group" aria-label="Journey stages"><div class="ip__rail"><i></i></div>{dots}</div>
-      <p class="ijourney__cap" aria-live="polite"><span data-iv-n>01</span> <b data-iv-t>{JOURNEY[0][1]}</b></p></div></div>
-    <div class="ijourney__steps">{stages}</div>
+INV_STAGES = [
+  ("Discover", "Understand the idea, the problem behind it and the people it serves.",
+   ["Conversations about goals and constraints", "A clear problem statement", "An initial scope"]),
+  ("Research", "Study existing work, technologies and approaches before choosing a direction.",
+   ["Literature and technology review", "Feasibility checks", "Choosing the right methods"]),
+  ("Validate", "Test assumptions early with prototypes, experiments and honest feedback.",
+   ["Proofs of concept", "Experiments and measurements", "Feedback loops"]),
+  ("Develop", "Engineer the solution with clean, reliable and scalable implementation.",
+   ["Iterative development", "Testing and refinement", "Documentation"]),
+  ("Present", "Share the outcome as a working product, a demonstration or a research paper.",
+   ["Demos and walkthroughs", "Technical reports", "Support for papers and presentations"]),
+]
+INV_CARDS = [
+  ("proto", "Idea to Prototype", "Turn an early concept into a working proof of concept you can test.", "For founders, students and teams"),
+  ("ai", "AI Research & Experiments", "Explore machine learning, NLP, computer vision and intelligent systems.", "Models, data and evaluation"),
+  ("mvp", "MVP Development", "Build a focused first version that real users can try.", "Scope, build and launch"),
+  ("chip", "Emerging Technology", "Investigate IoT, smart devices and new interfaces with practical engineering.", "Prototypes and feasibility"),
+  ("mentor", "Research Mentorship", "Guidance for turning curiosity into structured, well-documented research.", "Direction, methods and review"),
+  ("paper", "Papers & Presentations", "Support for documenting results, preparing demonstrations and presenting your work.", "Reports, demos and papers"),
+]
+INV_NET = [  # key, label, caption, desktop x%, y%, mobile x%, y%
+  ("ideas", "Research ideas", "Shaping a question worth answering.", 12, 40, 24, 10),
+  ("mentor", "Academic mentorship", "Guidance on direction, methods and structure.", 38, 17, 72, 27),
+  ("exp", "Experimentation", "Testing approaches and measuring what works.", 33, 76, 27, 48),
+  ("dev", "Technical development", "Building the system behind the research.", 64, 62, 70, 68),
+  ("out", "Innovation outcomes", "Prototypes, papers and products that last.", 88, 30, 36, 89),
+]
+INV_EDGES = [("ideas","mentor"),("ideas","exp"),("mentor","exp"),("mentor","dev"),("exp","dev"),("dev","out"),("mentor","out")]
+
+INV_ICONS = {
+  "proto": '<path d="M16 4a8 8 0 0 0-4.6 14.5V22h9.2v-3.5A8 8 0 0 0 16 4Z"/><path d="M12.5 26h7M14 29h4"/><path d="M13 13l3 3 3-3" class="ic-g"/>',
+  "ai": '<circle cx="7" cy="9" r="2.4"/><circle cx="7" cy="23" r="2.4"/><circle cx="25" cy="16" r="2.6" class="ic-g"/><circle cx="16" cy="16" r="2.4"/><path d="M9.2 10.2l4.6 4.4M9.2 21.8l4.6-4.4M18.4 16h4"/>',
+  "mvp": '<path d="M16 3l11 6v14l-11 6-11-6V9z"/><path d="M5 9l11 6 11-6M16 15v14"/><path d="M16 15l11-6" class="ic-g"/>',
+  "chip": '<rect x="9" y="9" width="14" height="14"/><rect x="13" y="13" width="6" height="6" class="ic-g"/><path d="M13 4v5M19 4v5M13 23v5M19 23v5M4 13h5M4 19h5M23 13h5M23 19h5"/>',
+  "mentor": '<circle cx="10" cy="10" r="3.4"/><circle cx="23" cy="21" r="3.4" class="ic-g"/><path d="M4 26c.8-4.2 3-6.4 6-6.4 1.6 0 3 .6 4 1.8"/><path d="M13 10c6 0 10 3 10 7.6" stroke-dasharray="2 2.5"/>',
+  "paper": '<path d="M8 3h12l6 6v20H8z"/><path d="M20 3v6h6"/><path d="M12 15h10M12 19h10M12 23h6" /><path d="M12 15h6" class="ic-g"/>',
+}
+def inv_icon(k):
+    return f'<svg viewBox="0 0 32 32" aria-hidden="true">{INV_ICONS[k]}</svg>'
+
+def _iso(x, y, z, s=14, cx=60, cy=64):
+    return (round(cx + (x - y) * s * 0.866, 1), round(cy + (x + y) * s * 0.5 - z * s, 1))
+def _pts(ps): return " ".join(f"{a},{b}" for a, b in ps)
+def _box(x, y, z, w, d, h, cls="g", top="gt"):
+    P = lambda a, b, c: _iso(a, b, c)
+    top_f = [P(x,y,z+h), P(x+w,y,z+h), P(x+w,y+d,z+h), P(x,y+d,z+h)]
+    left = [P(x,y+d,z), P(x+w,y+d,z), P(x+w,y+d,z+h), P(x,y+d,z+h)]
+    right = [P(x+w,y,z), P(x+w,y+d,z), P(x+w,y+d,z+h), P(x+w,y,z+h)]
+    return (f'<polygon points="{_pts(left)}" class="{cls} gs1"/><polygon points="{_pts(right)}" class="{cls} gs2"/>'
+            f'<polygon points="{_pts(top_f)}" class="{cls} {top}"/>')
+def _plate(x, y, z, w, d, cls="g"):
+    P = lambda a, b: _iso(a, b, z)
+    return f'<polygon points="{_pts([P(x,y),P(x+w,y),P(x+w,y+d),P(x,y+d)])}" class="{cls}"/>'
+
+def inv_stage_art(k):
+    if k == 0:  # Discover: a scanning lens over a plane
+        rings = "".join(f'<ellipse cx="{_iso(0,0,0)[0]}" cy="{_iso(0,0,0)[1]}" rx="{r*1.25}" ry="{r*0.72}" class="{"gg" if r == 26 else "gd"}"/>' for r in (14, 26, 38))
+        return _plate(-2.6, -2.6, 0, 5.2, 5.2, "g gp") + rings + f'<circle cx="{_iso(0,0,0)[0]}" cy="{_iso(0,0,0)[1]}" r="3.6" class="gb"/><path d="M{_iso(0,0,0)[0]} {_iso(0,0,0)[1]}V22" class="gg"/><circle cx="{_iso(0,0,0)[0]}" cy="20" r="2.4" class="ggf"/>'
+    if k == 1:  # Research: stacked layers of knowledge
+        return "".join(_plate(-2, -2, z, 4, 4, "g gp" + (" gpg" if z == 2.2 else "")) for z in (0, 1.1, 2.2)) + "".join(f'<path d="M{_iso(a,b,0)[0]} {_iso(a,b,0)[1]}V{_iso(a,b,2.2)[1]}" class="gd"/>' for a, b in ((-2,-2),(2,-2),(-2,2),(2,2)))
+    if k == 2:  # Validate: a cube with a confirmed check
+        c = _iso(0.5, 0.5, 3)
+        return _plate(-2.4, -2.4, 0, 5, 5, "gd") + _box(-1, -1, 0, 3, 3, 3) + f'<path d="M{c[0]-9} {c[1]+1}l6 5 11-11" class="gg gw"/>'
+    if k == 3:  # Develop: blocks assembled into a structure
+        return _plate(-2.6, -2.6, 0, 5.4, 5.4, "gd") + _box(-2, 0, 0, 2, 2, 2) + _box(0, 0, 0, 2, 2, 2) + _box(0, -2, 0, 2, 2, 2) + _box(0, 0, 2, 2, 2, 2, "g", "gt gtg")
+    # Present: a standing panel with a rising line
+    a, b, c, d = _iso(-2, 0, 0), _iso(2, 0, 0), _iso(2, 0, 4), _iso(-2, 0, 4)
+    pts = [_iso(-1.5 + i * 0.75, 0, 0.8 + v) for i, v in enumerate((0.2, 0.9, 0.6, 1.6, 2.6))]
+    return (_plate(-2.8, -1.6, 0, 5.6, 3.6, "gd") + f'<polygon points="{_pts([a,b,c,d])}" class="g gpanel"/>'
+            + f'<polyline points="{_pts(pts)}" class="gg gw"/>' + "".join(f'<circle cx="{p[0]}" cy="{p[1]}" r="1.8" class="ggf"/>' for p in pts[-1:]))
+
+def inv_hero_fallback():
+    """Static drawing of the 3D structure: used before WebGL loads, without WebGL and with reduced motion."""
+    phi = (1 + 5 ** 0.5) / 2
+    V = [(-1,phi,0),(1,phi,0),(-1,-phi,0),(1,-phi,0),(0,-1,phi),(0,1,phi),(0,-1,-phi),(0,1,-phi),(phi,0,-1),(phi,0,1),(-phi,0,-1),(-phi,0,1)]
+    def rot(p, ax=.42, ay=.6):
+        x, y, z = p
+        y, z = y*_m.cos(ax) - z*_m.sin(ax), y*_m.sin(ax) + z*_m.cos(ax)
+        x, z = x*_m.cos(ay) + z*_m.sin(ay), -x*_m.sin(ay) + z*_m.cos(ay)
+        return x, y, z
+    def proj(p, r):
+        n = (p[0]**2 + p[1]**2 + p[2]**2) ** .5; x, y, z = rot((p[0]/n*r, p[1]/n*r, p[2]/n*r)); f = 9 / (9 - z)
+        return (round(250 + x * 70 * f, 1), round(250 - y * 70 * f, 1), z)
+    ico = [proj(v, 1.75) for v in V]
+    edges = [(i, j) for i in range(12) for j in range(i+1, 12) if abs(sum((V[i][k]-V[j][k])**2 for k in range(3)) - 4) < .01]
+    gold = "".join(f'<line x1="{ico[i][0]}" y1="{ico[i][1]}" x2="{ico[j][0]}" y2="{ico[j][1]}" class="ivf__g" style="opacity:{.45 + .4*((ico[i][2]+ico[j][2])/7+.5):.2f}"/>' for i, j in edges)
+    gnodes = "".join(f'<circle cx="{x}" cy="{y}" r="{3.2 if z > 0 else 2.2}" class="ivf__gn"/>' for x, y, z in ico)
+    O = [(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)]
+    octa = [proj(v, .95) for v in O]
+    oe = [(i, j) for i in range(6) for j in range(i+1, 6) if sum(abs(O[i][k]+O[j][k]) for k in range(3)) > 0]
+    blue = "".join(f'<line x1="{octa[i][0]}" y1="{octa[i][1]}" x2="{octa[j][0]}" y2="{octa[j][1]}" class="ivf__b"/>' for i, j in oe)
+    faces = "".join(f'<polygon points="{octa[a][0]},{octa[a][1]} {octa[b][0]},{octa[b][1]} {octa[c][0]},{octa[c][1]}" class="ivf__glass"/>' for a, b, c in ((0,2,4),(4,2,1),(0,4,3),(3,4,1)))
+    rnd = random.Random(11); outer = []
+    for k in range(34):
+        th, ph = rnd.uniform(0, 6.283), _m.acos(rnd.uniform(-1, 1))
+        outer.append(proj((_m.sin(ph)*_m.cos(th), _m.cos(ph), _m.sin(ph)*_m.sin(th)), 2.75))
+    links = []
+    for i, a in enumerate(outer):
+        near = sorted(range(len(outer)), key=lambda j: (outer[j][0]-a[0])**2 + (outer[j][1]-a[1])**2)[1:3]
+        links += [f'<line x1="{a[0]}" y1="{a[1]}" x2="{outer[j][0]}" y2="{outer[j][1]}" class="ivf__l"/>' for j in near if j > i]
+    onodes = "".join(f'<circle cx="{x}" cy="{y}" r="{2.4 if z > 0 else 1.6}" class="ivf__n"/>' for x, y, z in outer)
+    dust = "".join(f'<circle cx="{rnd.uniform(10,490):.0f}" cy="{rnd.uniform(10,490):.0f}" r="{rnd.uniform(.6,1.4):.1f}" class="ivf__d{" ivf__d--g" if rnd.random() < .3 else ""}"/>' for _ in range(60))
+    return (f'<svg class="ivf" viewBox="0 0 500 500" aria-hidden="true"><defs><radialGradient id="ivf-core"><stop offset="0" stop-color="#cfe8ff"/><stop offset=".25" stop-color="#258BFF" stop-opacity=".55"/><stop offset="1" stop-color="#258BFF" stop-opacity="0"/></radialGradient></defs>'
+            f'{dust}{"".join(links)}{onodes}<circle cx="250" cy="250" r="120" fill="url(#ivf-core)" opacity=".55"/>{faces}{blue}{gold}{gnodes}<circle cx="250" cy="250" r="9" fill="#e6f3ff"/></svg>')
+
+def _inv_net_svg(W, H, mob, seed):
+    rnd = random.Random(seed)
+    pos = {n[0]: ((n[5] if mob else n[3]) * W / 100, (n[6] if mob else n[4]) * H / 100) for n in INV_NET}
+    far, near = [], []
+    for k in range(40 if mob else 54):
+        p = (rnd.uniform(16, W - 16), rnd.uniform(16, H - 16)); (far if k % 2 else near).append(p)
+    def lines(pts, cls, n=2):
+        out = []
+        for i, a in enumerate(pts):
+            for j in sorted(range(len(pts)), key=lambda j: (pts[j][0]-a[0])**2 + (pts[j][1]-a[1])**2)[1:n+1]:
+                if j > i: out.append(f'<line x1="{a[0]:.0f}" y1="{a[1]:.0f}" x2="{pts[j][0]:.0f}" y2="{pts[j][1]:.0f}" class="{cls}"/>')
+        return "".join(out)
+    farsvg = lines(far, "ivn__fl") + "".join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{rnd.uniform(1.4,2.4):.1f}" class="ivn__fd"/>' for x, y in far)
+    nearsvg = ""
+    for x, y in near:
+        k = min(pos, key=lambda q: (pos[q][0]-x)**2 + (pos[q][1]-y)**2); px, py = pos[k]
+        if (px-x)**2 + (py-y)**2 < (230 if mob else 260)**2: nearsvg += f'<line x1="{x:.0f}" y1="{y:.0f}" x2="{px:.0f}" y2="{py:.0f}" class="ivn__nl" data-k="{k}"/>'
+        nearsvg += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{rnd.uniform(2.2,3.6):.1f}" class="ivn__nd" data-k="{k}"/>'
+    edges = ""
+    for n, (a, b) in enumerate(INV_EDGES):
+        (x1, y1), (x2, y2) = pos[a], pos[b]
+        mx, my = (x1 + x2) / 2 + (y2 - y1) * .12, (y1 + y2) / 2 - (x2 - x1) * .12
+        d = f"M{x1:.0f} {y1:.0f}Q{mx:.0f} {my:.0f} {x2:.0f} {y2:.0f}"
+        edges += (f'<path d="{d}" pathLength="1" class="ivn__e" data-a="{a}" data-b="{b}"/>'
+                  f'<path d="{d}" pathLength="1" class="ivn__p" data-a="{a}" data-b="{b}" style="animation-delay:{-n*0.7:.1f}s"/>')
+    rings = "".join(f'<circle cx="{pos[k][0]:.0f}" cy="{pos[k][1]:.0f}" r="{30 if mob else 34}" class="ivn__ring" data-k="{k}"/>' for k in pos)
+    v = "m" if mob else "d"
+    return (f'<svg class="ivn__far ivn__v--{v}" viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">{farsvg}</svg>'
+            f'<svg class="ivn__svg ivn__v--{v}" viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">{nearsvg}{edges}{rings}</svg>')
+
+def inv_network():
+    btns = "".join(f'<button type="button" class="ivn__n{" is-act" if i == 0 else ""}" style="--x:{x}%;--y:{y}%;--mx:{mx}%;--my:{my}%" data-k="{k}" data-cap="{E(c)}" aria-pressed="{"true" if i == 0 else "false"}" data-cursor-label="Explore"><i></i><span>{E(t)}</span></button>'
+                   for i, (k, t, c, x, y, mx, my) in enumerate(INV_NET))
+    return (f'<div class="ivn" data-ivn><div class="ivn__frame">{_inv_net_svg(1000, 620, False, 7)}{_inv_net_svg(600, 760, True, 9)}'
+            f'<div class="ivn__nodes">{btns}</div></div>'
+            f'<p class="ivn__cap" aria-live="polite"><span>Focus</span> <b data-ivn-cap>{E(INV_NET[0][2])}</b></p></div>')
+
+def inv_paper():
+    t = PAPER["title"]; main_t, _, sub_t = t.partition(":")
+    lines = lambda n, cls="": "".join(f'<i class="ivp__ln {cls}" style="--w:{w}%;--d:{k*0.09:.2f}s"></i>' for k, w in enumerate([96, 88, 93, 72, 90, 84, 60][:n]))
+    pipe = ["Sources", "Aggregate", "Cluster", "Summarize", "Credibility"]
+    diagram = '<div class="ivp__dia">' + "".join(f'<span style="--d:{k*0.12:.2f}s">{s}</span>' for k, s in enumerate(pipe)) + '</div>'
+    bars = "".join(f'<i style="--h:{h}%;--d:{k*0.07:.2f}s"></i>' for k, h in enumerate([38, 62, 48, 80, 66, 92, 74]))
+    return f'''<div class="ivp__stage" data-ivp><div class="ivp__stack" data-ivp-stack>
+  <div class="ivp__sheet ivp__sheet--3" data-ivp-sheet="2" aria-hidden="true"><b class="ivp__mono">References</b>{lines(7, "is-thin")}{lines(5, "is-thin")}</div>
+  <div class="ivp__sheet ivp__sheet--2" data-ivp-sheet="1" aria-hidden="true"><b class="ivp__mono">Fig. 1</b><div class="ivp__chart">{bars}<svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="0,34 16,26 32,29 48,16 64,19 80,8 100,11" /></svg></div>{lines(4, "is-thin")}</div>
+  <article class="ivp__sheet ivp__sheet--1" data-ivp-sheet="0">
+    <div class="ivp__top"><span class="ivp__mono">ISED 2026</span><span class="ivp__pill">Accepted for presentation</span></div>
+    <p class="ivp__title">{E(main_t)}<span>{E(sub_t.strip())}</span></p>
+    <div class="ivp__auth" aria-hidden="true"><i></i><i></i><i></i></div>
+    <b class="ivp__mono" aria-hidden="true">Abstract</b>
+    <div class="ivp__abs" aria-hidden="true">{lines(6)}<span class="ivp__hl"></span></div>
+    <div aria-hidden="true">{diagram}</div>
+  </article>
+</div></div>'''
+
+def build_innovation():
+    stages = "".join(f'''<li class="ivj__st" data-k="{n}">
+  <span class="ivj__dot" aria-hidden="true"><i></i></span>
+  <div class="ivj__art" aria-hidden="true"><svg viewBox="0 0 120 120">{inv_stage_art(n)}</svg></div>
+  <div class="ivj__body"><span class="ivj__n">{n+1:02d}</span><h3 class="ivj__t">{E(t)}</h3><p>{E(d)}</p>
+    <button type="button" class="ivj__more" aria-expanded="false" aria-controls="ivj-d{n}" data-cursor-label="Open"><span>How it works</span><i aria-hidden="true"></i></button>
+    <div class="ivj__d" id="ivj-d{n}" role="region" aria-label="{E(t)} details"><div><ul>{"".join(f"<li>{E(x)}</li>" for x in more)}</ul></div></div>
   </div>
-</div></section>
-<section class="istart" aria-labelledby="is-h"><div class="container">
-  <div class="istart__card" data-fx>
-    <div class="istart__x">{FX()}</div>
-    <div>{label("Start here")}<h2 id="is-h" class="h2" data-split>Ready when you are.</h2>
-    <p class="lead rv">Tell us what you want to build, in your own words. We treat every idea as confidential and can sign an NDA before you share details. No technical specification needed.</p>
-    <div class="btn-row rv">{btn("Bring Your Idea to Life", contact_href(None, "Startup"), "blue")}{btn("Personal project?", contact_href(None, "Personal Project"), "ghost")}</div></div>
+</li>''' for n, (t, d, more) in enumerate(INV_STAGES))
+    cards = "".join(f'''<article class="ivc__card" data-ivc><div class="ivc__in">
+  <span class="ivc__glow" aria-hidden="true"></span><span class="ivc__edge" aria-hidden="true"></span>
+  <span class="ivc__n">{n+1:02d}</span><span class="ivc__ico">{inv_icon(k)}</span>
+  <h3>{E(t)}</h3><p>{E(d)}</p><p class="ivc__more"><i aria-hidden="true"></i>{E(more)}</p>
+</div></article>''' for n, (k, t, d, more) in enumerate(INV_CARDS))
+    net_list = "".join(f"<li><b>{E(n[1])}</b> {E(n[2])}</li>" for n in INV_NET)
+    flow = "".join(f'<li><span>{n+1:02d}</span>{E(t)}</li>' for n, (t, _, _) in enumerate(INV_STAGES))
+    areas = "".join(f"<li>{E(a)}</li>" for a in RESEARCH_AREAS)
+    body = f'''<div class="inv" data-cursor-label-root>
+<div class="inv-bg" aria-hidden="true"><span class="inv-bg__grid"></span><span class="inv-bg__glow"></span></div>
+<script>try{{var d=document.documentElement;if(d.classList.contains("no-loader")&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("cx-inv"))d.classList.add("inv-in")}}catch(e){{}}</script>
+<div class="inv-intro" aria-hidden="true"><div class="inv-intro__in"><span class="inv-intro__logo"><img src="assets/brand/chamsx-logo-sm.webp" alt="" width="240" height="53"></span><span class="inv-intro__line"><i></i></span><span class="inv-intro__t">Innovation</span></div></div>
+
+<section class="ivh" aria-labelledby="ivh-h" data-tone="#080A10"><div class="container"><div class="ivh__grid">
+  <div class="ivh__main">
+    {crumbs([("Home","index.html"),("Innovation",None)])}
+    <p class="inv-label" data-inv-label><i class="inv-line"></i><span data-inv-chars>Innovation &amp; research</span></p>
+    <h1 id="ivh-h" class="ivh__title" data-inv-h1>Where Ideas Become <em>Innovation.</em></h1>
+    <p class="ivh__lead" data-inv-in>A space for new ideas, research and experimentation. We help turn questions into prototypes, papers and products that move things forward.</p>
+    <div class="btn-row ivh__cta" data-inv-in>{btn("Share Your Idea","contact.html","blue",' data-magnetic data-cursor-label="Start"')}{btn("Explore the Journey","#journey","ghost",' data-magnetic data-cursor-label="Scroll"')}</div>
+    <ol class="ivh__flow" data-inv-in aria-label="The innovation journey">{flow}</ol>
   </div>
-</div></section>'''
-    page("build-your-idea.html","Let's Build Your Idea","Have an idea? Follow it from discovery and research to design, engineering, launch and growth, then start your project with CHAMSX.","build-your-idea.html",body,[crumbs_ld([("Home",""),("Let's Build Your Idea","build-your-idea.html")])])
+  <div class="ivh__vis" data-inv-hero>
+    <div class="ivh__fallback">{inv_hero_fallback()}</div>
+    <canvas class="ivh__canvas" aria-hidden="true"></canvas>
+    <span class="ivh__c ivh__c--tl" aria-hidden="true"></span><span class="ivh__c ivh__c--br" aria-hidden="true"></span>
+    <span class="ivh__tag" aria-hidden="true"><i></i>Idea <b>→</b> Innovation</span>
+  </div>
+</div></div>
+<a class="ivh__scroll" href="#ivs" aria-label="Scroll to the next section"><i></i></a>
+</section>
+
+<section class="ivs" id="ivs" aria-label="Our approach" data-tone="#0A0D16"><div class="container">
+  <p class="ivs__text" data-inv-scrub>Every innovation begins as a question. Some arrive as a sketch, some as a problem, some as pure curiosity. We give them structure, evidence and engineering until they become something real.</p>
+</div></section>
+
+<section class="ivc" aria-labelledby="ivc-h" data-tone="#0B1020"><div class="container">
+  <div class="ivc__head"><div><p class="inv-label" data-inv-label><i class="inv-line"></i><span data-inv-chars>What we explore</span></p>
+    <h2 id="ivc-h" class="ivc__h" data-inv-head>Where Innovation Takes Shape.</h2></div>
+    <p class="ivc__lead" data-inv-fade>Six ways we work with founders, students, researchers and teams on ideas that don't have a blueprint yet.</p></div>
+  <div class="ivc__grid">{cards}</div>
+</div></section>
+
+<section class="ivj" id="journey" aria-labelledby="ivj-h" data-tone="#080A10"><div class="container"><div class="ivj__grid">
+  <div class="ivj__side"><p class="inv-label" data-inv-label><i class="inv-line"></i><span data-inv-chars>The innovation journey</span></p>
+    <h2 id="ivj-h" class="ivj__h" data-inv-head>From Question to Contribution.</h2>
+    <p class="ivj__lead" data-inv-fade>Five stages that take an idea from its first spark to something you can show the world.</p></div>
+  <ol class="ivj__list"><span class="ivj__rail" aria-hidden="true"><i class="ivj__fill"></i></span>{stages}</ol>
+</div></div></section>
+
+<section class="ivm" id="mentorship" aria-labelledby="ivm-h" data-tone="#0A0E1A"><div class="container">
+  <div class="ivm__head"><div><p class="inv-label" data-inv-label><i class="inv-line"></i><span data-inv-chars>Research mentorship</span></p>
+    <h2 id="ivm-h" class="ivm__h" data-inv-head>Mentorship That Turns Curiosity Into Research.</h2></div>
+    <p class="ivm__lead" data-inv-fade>For students, researchers and early innovators, we offer guidance that connects an idea to structured technical work, from choosing the problem to presenting the result.</p></div>
+  {inv_network()}
+  <ul class="ivm__list sr-only">{net_list}</ul>
+</div></section>
+
+<section class="ivp" id="research" aria-labelledby="ivp-h" data-tone="#0C0F16"><div class="container"><div class="ivp__grid">
+  <div class="ivp__vis">{inv_paper()}</div>
+  <div class="ivp__text"><p class="inv-label" data-inv-label><i class="inv-line"></i><span data-inv-chars>Research paper</span></p>
+    <h2 id="ivp-h" class="ivp__h" data-inv-head>Research in Practice.</h2>
+    <p class="ivp__lead" data-inv-fade>Our work on AI News Hub became a research paper, accepted for presentation at ISED 2026.</p>
+    <dl class="ivp__meta" data-inv-fade>
+      <div><dt>Paper</dt><dd>{E(PAPER["title"])}</dd></div>
+      <div><dt>Conference</dt><dd>{E(PAPER["conf"])}</dd></div>
+      <div><dt>Host</dt><dd>{E(PAPER["inst"])}</dd></div>
+      <div><dt>Status</dt><dd class="ivp__st">{E(PAPER["status"])}</dd></div>
+    </dl>
+    <p class="ivp__note" data-inv-fade>{E(PAPER["note"])}</p>
+    <ul class="ivp__areas" data-inv-fade aria-label="Research areas">{areas}</ul>
+    <div class="btn-row" data-inv-fade>{btn("View AI News Hub","work-ai-news-hub.html","ghost",' data-magnetic')}<a class="ivp__link" href="{PAPER["url"]}" target="_blank" rel="noopener" data-cursor-label="Visit">Conference website {EXT}</a></div>
+  </div>
+</div></div></section>
+
+<section class="ivend" aria-labelledby="ivend-h" data-tone="#080A10">
+  <div class="ivend__rings" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="container ivend__in"><p class="inv-label" data-inv-label><i class="inv-line"></i><span data-inv-chars>Start here</span></p>
+    <h2 id="ivend-h" class="ivend__h" data-inv-head>Have an Idea Worth <em>Exploring?</em></h2>
+    <p class="ivend__lead" data-inv-fade>Bring a question, a concept or a research direction. It doesn't need to be finished. It just needs a starting point.</p>
+    <div class="btn-row ivend__cta" data-inv-fade>{btn("Share Your Idea","contact.html","blue",' data-magnetic data-cursor-label="Start"')}{btn("Discuss Research", contact_href(None, "Research / Academic"),"ghost",' data-magnetic data-cursor-label="Talk"')}</div>
+  </div>
+</section>
+</div>'''
+    scripts = ('<script src="assets/vendor/gsap.min.js" defer></script>\n<script src="assets/vendor/ScrollTrigger.min.js" defer></script>\n'
+               '<script src="assets/vendor/SplitText.min.js" defer></script>\n<script src="assets/js/innovation.js" defer></script>\n')
+    page("innovation.html", "Innovation", "Innovation and research at CHAMSX: new ideas, AI research and experimentation, research mentorship, and the journey from discovery to a working result.",
+         "innovation.html", body, [crumbs_ld([("Home",""),("Innovation","innovation.html")])], scripts=scripts)
 
 def opts(items, values=None, placeholder="Select an option"):
     return f'<option value="" selected>{placeholder}</option>' + "".join(f'<option value="{E(v)}">{E(t)}</option>' for t, v in zip(items, values or items))
@@ -1089,7 +1298,7 @@ def build_404():
     open(os.path.join(OUT, "404.html"), "w").write(doc)
 
 def build_meta():
-    pages = ["","services.html"] + [f"service-{s['slug']}.html" for s in SERVICES] + ["work.html"] + [f"work-{p['slug']}.html" for p in PROJECTS] + ["about.html","build-your-idea.html","contact.html","privacy.html","terms.html"]
+    pages = ["","services.html"] + [f"service-{s['slug']}.html" for s in SERVICES] + ["work.html"] + [f"work-{p['slug']}.html" for p in PROJECTS] + ["about.html","innovation.html","contact.html","privacy.html","terms.html"]
     open(os.path.join(OUT,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE_URL}/{p}</loc><lastmod>2026-12-16</lastmod></url>\n" for p in pages) + "</urlset>\n")
     open(os.path.join(OUT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     open(os.path.join(OUT,"site.webmanifest"),"w").write(json.dumps({"name":"CHAMSX","short_name":"CHAMSX","start_url":"index.html","display":"standalone","background_color":"#080A10","theme_color":"#080A10","icons":[{"src":"assets/brand/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"assets/brand/icon-512.png","sizes":"512x512","type":"image/png"}]}, indent=2))
@@ -1120,6 +1329,6 @@ def build_cms(cms_dir):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    build_home(); build_services(); build_service_pages(); build_work(); build_about(); build_idea(); build_contact(); build_legal(); build_404(); build_meta()
+    build_home(); build_services(); build_service_pages(); build_work(); build_about(); build_innovation(); build_contact(); build_legal(); build_404(); build_meta()
     if len(sys.argv) > 2: build_cms(sys.argv[2])
     print("ok", len([f for f in os.listdir(OUT) if f.endswith(".html")]), "pages")

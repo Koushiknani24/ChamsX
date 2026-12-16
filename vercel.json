@@ -3,6 +3,8 @@
   "redirects": [
     { "source": "/industries", "destination": "/about.html#who-we-build-for", "permanent": true },
     { "source": "/industries.html", "destination": "/about.html#who-we-build-for", "permanent": true },
+    { "source": "/build-your-idea", "destination": "/innovation.html", "permanent": true },
+    { "source": "/build-your-idea.html", "destination": "/innovation.html", "permanent": true },
     { "source": "/work-business-management-dashboard.html", "destination": "/work.html", "permanent": true },
     { "source": "/work-ai-business-assistant.html", "destination": "/work.html", "permanent": true },
     { "source": "/work-custom-booking-platform.html", "destination": "/work.html", "permanent": true },
