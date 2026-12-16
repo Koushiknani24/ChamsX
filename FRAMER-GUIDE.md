@@ -1,6 +1,6 @@
 # CHAMSX: Framer build guide (Armory template), v2
 
-This folder holds a working coded version of the CHAMSX site (`site/`), the logo set (`site/assets/brand/`), the official CHAMS Construction and CHAMS Offshore logos (`site/assets/brand/associated/`, originals in `brand-source/chams-logo-book/`), and CSV files for Framer CMS (`framer-cms/`). The coded site is the motion and content reference for the Armory rebuild in Framer.
+This folder holds a working coded version of the CHAMSX site (the HTML files and `assets/` at the root), the logo set (`assets/brand/`), the official CHAMS Construction and CHAMS Offshore logos (`assets/brand/associated/`, originals in `brand-source/chams-logo-book/`), and CSV files for Framer CMS (`framer-cms/`). The coded site is the motion and content reference for the Armory rebuild in Framer.
 
 ## 1. Before you start (owner actions)
 1. With Armory purchased, open it from your Framer dashboard and **Remix / Duplicate** it into the CHAMSX workspace.
@@ -23,7 +23,7 @@ Type, matching Armory: headings in **Inter Display Light (300)** with tight trac
 Motion rules (use these as Framer transition presets): short interactions 150 to 250 ms, reveals 400 to 700 ms, story sequences 700 to 1,000 ms. Easing: ease-out-expo `cubic-bezier(.19,1,.22,1)` or a spring with stiffness 300, damping 40 and no bounce.
 
 ## 3. The Forward X signature
-The X is the logo symbol split into its two elements: the "\" stroke (two `#0066FF` pieces) and the rising "/" stroke with its arrowhead (`#258BFF`). Geometry is in `site/assets/brand/chamsx-symbol.svg`.
+The X is the logo symbol split into its two elements: the "\" stroke (two `#0066FF` pieces) and the rising "/" stroke with its arrowhead (`#258BFF`). Geometry is in `assets/brand/chamsx-symbol.svg`.
 In Framer, put the two elements in one component with two variants:
 - **Start**: "\" offset −22 px on both axes, "/" offset −30 px x and +30 px y, both at 0% opacity.
 - **In**: both at 0 offset and 100% opacity.
@@ -93,4 +93,4 @@ The coded site already sends to that address through FormSubmit. The first real 
 - Replace the founder placeholder, and confirm project status and tech stacks.
 
 ## 9. Hosting the coded site directly (optional)
-`site/` is a complete static site and runs on Netlify, Vercel, Cloudflare Pages or any host. Settings are in `site/assets/js/config.js` (email, WhatsApp number, optional Web3Forms key). Rebuild with `python3 source/build.py site framer-cms`.
+The root of this repository is a complete static site and runs on Netlify, Vercel, Cloudflare Pages or any host. Settings are in `assets/js/config.js` (email, WhatsApp number, optional Web3Forms key). Rebuild with `python3 source/build.py . framer-cms`.
