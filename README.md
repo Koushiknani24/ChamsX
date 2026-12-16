@@ -10,7 +10,6 @@
 | `tests/` | Tests for the contact endpoint (`npm test`). |
 | `source/` | The Python generator. Content is in `data.py`, pages are built by `build.py`, and the line-art illustrations come from `iso.py`. |
 | `framer-cms/` | CSV files to import into Framer CMS collections. |
-| `brand-source/` | Original official CHAMS logo files. |
 | `FRAMER-GUIDE.md` | How to rebuild this site on the Armory Framer template. |
 
 ## Edit and rebuild
@@ -32,7 +31,8 @@ The site deploys from the repository root with no build command:
  Before launch, replace the placeholder domain `www.chamsx.com` in `source/data.py` and rebuild.
 
 ## Notes
-- The CHAMSX logo files in `assets/brand/` are final. Do not redraw or recolour them.
+- The CHAMSX logo (`assets/brand/chamsx-logo.png`, the official transparent artwork) and the icons made from it are final. Do not redraw or recolour them.
+- Emails load the logo from `SITE_URL/assets/brand/chamsx-logo-email.png` (`SITE_URL` defaults to https://chamsx.vercel.app).
 - Animations respect the operating system's reduced-motion setting.
 
 ## Contact form and email (Resend)

@@ -78,7 +78,8 @@ function esc(s) {
 
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
-const X_MARK = '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="font:700 20px/1 ' + FONT + ';color:#ffffff;letter-spacing:1px">CHAMS<span style="color:#258BFF">X</span></td></tr></table>';
+const SITE_URL = (process.env.SITE_URL || "https://chamsx.vercel.app").replace(/\/+$/, "");
+const X_MARK = '<img src="' + SITE_URL + '/assets/brand/chamsx-logo-email.png" width="160" height="36" alt="CHAMSX" style="display:block;border:0;height:36px;width:160px;font:700 20px/1 ' + FONT + ';color:#ffffff">';
 
 function shell(preheader, inner) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>CHAMSX</title></head>

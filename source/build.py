@@ -48,7 +48,7 @@ def head(title, desc, path, lds=None, og_type="website"):
 <meta property="og:url" content="{url}"><meta property="og:image" content="{SITE_URL}/assets/brand/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="CHAMSX: Build. Automate. Grow.">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(full)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{SITE_URL}/assets/brand/og-image.png">
-<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="assets/brand/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/inter-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
@@ -71,7 +71,7 @@ def header(current):
     mlinks = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == current else ""}><small>0{n+1}</small><span>{E(t)}</span></a>' for n, (t, h) in enumerate(NAV))
     return f'''<header class="header">
   <div class="container header__inner">
-    <a href="index.html" class="logo" aria-label="CHAMSX home"><img src="assets/brand/chamsx-logo-primary.svg" alt="CHAMSX" width="150" height="23"></a>
+    <a href="index.html" class="logo" aria-label="CHAMSX home"><img src="assets/brand/chamsx-logo-sm.webp" alt="CHAMSX" width="480" height="107"></a>
     <nav class="nav" aria-label="Main">{links}</nav>
     <div class="header__right">{btn("Let's Talk","contact.html","blue")}<button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button></div>
   </div>
@@ -98,7 +98,7 @@ def footer():
     return f'''<footer class="footer">
   <div class="container">
     <div class="footer__grid">
-      <div class="footer__brand"><img src="assets/brand/chamsx-logo-primary.svg" alt="CHAMSX" width="160" height="25" style="height:22px;width:auto">
+      <div class="footer__brand"><img class="footer__logo" src="assets/brand/chamsx-logo-sm.webp" alt="CHAMSX" width="480" height="107" loading="lazy" decoding="async">
         <p class="tag">BUILD<b>.</b> AUTOMATE<b>.</b> GROW<b>.</b></p>
         <a class="footer__fx" href="#main" data-fx aria-label="Back to top">{FX()}</a>
         <p>An AI-first software development and digital technology company. We build software, intelligent systems and digital products that move businesses forward.</p></div>
@@ -113,7 +113,7 @@ def footer():
     </div>
     {assoc}
     <div class="footer__bottom"><p>© <span data-year>2026</span> CHAMSX. All Rights Reserved.</p><nav aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a></nav></div>
-    <div class="footer__mark" aria-hidden="true" data-fx><img src="assets/brand/chamsx-logo-primary.svg" alt="" width="1320" height="215"></div>
+    <div class="footer__mark" aria-hidden="true" data-fx><img src="assets/brand/chamsx-logo.webp" alt="" width="1600" height="356" loading="lazy" decoding="async"></div>
   </div>
 </footer>
 </body>
@@ -227,7 +227,7 @@ def node_flow():
   <div class="canvas-ui__body">
     <div class="canvas-ui__side"><b>What we build</b>{side}</div>
     <div class="flow" data-flow><svg class="wires" aria-hidden="true"></svg>{nodes}
-      <div class="flow__panel" aria-live="polite"><span class="avatar"><img src="assets/brand/chamsx-symbol.svg" alt="" width="16" height="16"></span><div><b data-ftitle>{JOURNEY[0][1]}</b><p data-ftext>{E(JOURNEY[0][2])}</p></div></div>
+      <div class="flow__panel" aria-live="polite"><span class="avatar"><img src="assets/brand/chamsx-symbol.png" alt="" width="16" height="16"></span><div><b data-ftitle>{JOURNEY[0][1]}</b><p data-ftext>{E(JOURNEY[0][2])}</p></div></div>
     </div>
   </div>
 </div>'''

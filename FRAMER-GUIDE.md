@@ -18,12 +18,12 @@ This folder holds a working coded version of the CHAMSX site (the HTML files and
 | Electric blue / highlight | `#0066FF` / `#258BFF` |
 | Border | `#273247` |
 
-Type, matching Armory: headings in **Inter Display Light (300)** with tight tracking, labels in **Geist Mono** uppercase, body in **Inter**. The logo itself is a fixed SVG and must not be retyped or recoloured. Header uses `chamsx-logo-primary.svg`; use `chamsx-logo-black.svg` only on light backgrounds.
+Type, matching Armory: headings in **Inter Display Light (300)** with tight tracking, labels in **Geist Mono** uppercase, body in **Inter**. The logo is the official artwork in `assets/brand/chamsx-logo.png` (transparent, white letters, for dark backgrounds). Do not retype, redraw or recolour it. Use `chamsx-logo.webp` for large placements and `chamsx-logo-sm.webp` in the header and footer.
 
 Motion rules (use these as Framer transition presets): short interactions 150 to 250 ms, reveals 400 to 700 ms, story sequences 700 to 1,000 ms. Easing: ease-out-expo `cubic-bezier(.19,1,.22,1)` or a spring with stiffness 300, damping 40 and no bounce.
 
 ## 3. The Forward X signature
-The X is the logo symbol split into its two elements: the "\" stroke (two `#0066FF` pieces) and the rising "/" stroke with its arrowhead (`#258BFF`). Geometry is in `assets/brand/chamsx-symbol.svg`.
+The X is the logo symbol split into its two elements: the "\" stroke (two `#0066FF` pieces) and the rising "/" stroke with its arrowhead (`#258BFF`). The animated X keeps its own SVG geometry in `source/build.py` (`FX()`); the logo's X on its own is `assets/brand/chamsx-symbol.png`.
 In Framer, put the two elements in one component with two variants:
 - **Start**: "\" offset −22 px on both axes, "/" offset −30 px x and +30 px y, both at 0% opacity.
 - **In**: both at 0 offset and 100% opacity.
