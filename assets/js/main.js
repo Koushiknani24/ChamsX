@@ -175,7 +175,7 @@
     function resize() {
       var s = sizeCanvas(canvas); W = s.w; H = s.h;
       tw = Math.max(W * (mode === "hero" ? 1.35 : 1.5), H * 2.3) / N; th = tw * 0.5;
-      ox = W * (mode === "hero" ? 0.6 : 0.62); oy = H * 0.5 - (N * th) / 2 - th * 1.5;
+      ox = W * (mode === "hero" ? (W > 1040 ? 0.72 : 0.6) : 0.62); oy = H * 0.5 - (N * th) / 2 - th * 1.5;
       cells = [];
       for (var s2 = 0; s2 <= 2 * (N - 1); s2++) for (var i = 0; i < N; i++) { var j = s2 - i; if (j < 0 || j >= N) continue; cells.push([i, j]); }
       buildX();

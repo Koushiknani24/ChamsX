@@ -308,7 +308,6 @@ def build_home():
     nums = "".join(f'<div><p class="num"><span data-count="{n}">{n:02d}</span></p><p>{E(t)}</p></div>' for n, t in NUMBERS)
     body = f'''<section class="hero" aria-labelledby="hero-h">
   <canvas class="hero__canvas" data-blocks="hero" aria-hidden="true"></canvas><div class="hero__shade"></div><div class="hero__glow" aria-hidden="true"></div>
-  <div class="hero__top"><div class="container"><nav class="hero__services fade-up d1" aria-label="Core services">{svc_links}</nav><div class="hero__marquee fade-up d2" aria-hidden="true"><div class="marquee">{mq}{mq}</div></div></div></div>
   <div class="hero__content"><div class="container">
     <div class="hero__text">
       <h1 id="hero-h" class="display"><span class="l"><span>Engineering the</span></span><span class="l"><span>Future of <span class="accent">Business.</span></span></span></h1>
@@ -319,6 +318,7 @@ def build_home():
     <div class="hero__meta fade-up d3"><b>CHAMSX</b><br>AI-first software studio<br>Visakhapatnam, India</div>
   </div></div>
 </section>
+<div class="ticker" aria-label="Core services"><div class="container ticker__in"><nav class="ticker__svc">{svc_links}</nav><div class="hero__marquee" aria-hidden="true"><div class="marquee">{mq}{mq}</div></div></div></div>
 
 <section class="intro" aria-labelledby="intro-h"><div class="container">
   <div class="intro__grid"><div class="intro__inner">
