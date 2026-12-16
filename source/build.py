@@ -763,7 +763,7 @@ ABOUT_STEPS = [("Discover","Understand the problem, requirements and opportunity
 RESEARCH_AREAS = ["Artificial Intelligence","Machine Learning","Natural Language Processing","Intelligent Systems","AI-powered Applications","Digital Intelligence","Emerging Technologies"]
 PAPER = dict(title="AI News Hub: A Modular Real-Time System for Multi-Source News Aggregation, Clustering, Summarization, and Credibility Analysis",
   conf="14th International Conference on Intelligent Systems and Embedded Design (ISED 2026)", inst="National Institute of Technology Warangal",
-  status="Accepted for presentation at ISED 2026", url="https://cms.nitw.ac.in/conference/ised2026/",
+  status="Accepted for presentation at ISED 2026", pid="2102", url="https://cms.nitw.ac.in/conference/ised2026/",
   note="The conference proceedings are intended for IEEE publication, subject to applicable publication requirements.")
 
 def chams_art(k):
@@ -912,7 +912,7 @@ def build_about():
     <div class="abr__docbar"><span>Featured research</span><span class="abr__status"><i aria-hidden="true"></i>Accepted</span></div>
     <p class="abr__kind">Research paper</p>
     <h3 id="abr-paper">{E(PAPER["title"])}</h3>
-    <dl class="abr__meta"><div><dt>Conference</dt><dd>{E(PAPER["conf"])}</dd></div><div><dt>Institution</dt><dd>{E(PAPER["inst"])}</dd></div><div><dt>Status</dt><dd>{E(PAPER["status"])}</dd></div></dl>
+    <dl class="abr__meta"><div><dt>Paper ID</dt><dd>{E(PAPER["pid"])}</dd></div><div><dt>Conference</dt><dd>{E(PAPER["conf"])}</dd></div><div><dt>Institution</dt><dd>{E(PAPER["inst"])}</dd></div><div><dt>Status</dt><dd>{E(PAPER["status"])}</dd></div></dl>
     <p class="abr__note">{E(PAPER["note"])}</p>
     <a class="abr__link" href="{PAPER["url"]}" target="_blank" rel="noopener">Conference website {EXT}<span class="sr-only"> (opens in a new tab)</span></a>
     <div class="abr__lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -949,7 +949,7 @@ def build_about():
     body = hero + who + chams + xph + vm + values + svcs + aud + process + research + garrf + founder + cta
     person = {"@context":"https://schema.org","@type":"Person","name":"Koushik Vulli","worksFor":{"@type":"Organization","name":"CHAMSX"},"sameAs":[LINKEDIN]}
     paper_ld = {"@context":"https://schema.org","@type":"ScholarlyArticle","name":PAPER["title"],"about":"Multi-source news aggregation, clustering, summarization and credibility analysis",
-                "creativeWorkStatus":"Accepted for presentation","publisher":{"@type":"Organization","name":"CHAMSX"},"isPartOf":{"@type":"Event","name":"ISED 2026","url":PAPER["url"]}}
+                "creativeWorkStatus":"Accepted for presentation","identifier":"ISED 2026 Paper ID " + PAPER["pid"],"publisher":{"@type":"Organization","name":"CHAMSX"},"isPartOf":{"@type":"Event","name":"ISED 2026","url":PAPER["url"]}}
     page("about.html","About Us","About CHAMSX: an AI-first software and technology company. Our story, the meaning of CHAMS and X, vision, values, research and the GARRF research partnership.","about.html",body,[ORG_LD, person, paper_ld, crumbs_ld([("Home",""),("About Us","about.html")])])
 
 
@@ -1109,6 +1109,7 @@ def inv_paper():
   <div class="ivp__sheet ivp__sheet--2" data-ivp-sheet="1" aria-hidden="true"><b class="ivp__mono">Fig. 1</b><div class="ivp__chart">{bars}<svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="0,34 16,26 32,29 48,16 64,19 80,8 100,11" /></svg></div>{lines(4, "is-thin")}</div>
   <article class="ivp__sheet ivp__sheet--1" data-ivp-sheet="0">
     <div class="ivp__top"><span class="ivp__mono">ISED 2026</span><span class="ivp__pill">Accepted for presentation</span></div>
+    <span class="ivp__mono ivp__pid">Paper ID {E(PAPER["pid"])}</span>
     <p class="ivp__title">{E(main_t)}<span>{E(sub_t.strip())}</span></p>
     <div class="ivp__auth" aria-hidden="true"><i></i><i></i><i></i></div>
     <b class="ivp__mono" aria-hidden="true">Abstract</b>
@@ -1191,6 +1192,7 @@ def build_innovation():
     <p class="ivp__lead" data-inv-fade>Our work on AI News Hub became a research paper, accepted for presentation at ISED 2026.</p>
     <dl class="ivp__meta" data-inv-fade>
       <div><dt>Paper</dt><dd>{E(PAPER["title"])}</dd></div>
+      <div><dt>Paper ID</dt><dd>{E(PAPER["pid"])}</dd></div>
       <div><dt>Conference</dt><dd>{E(PAPER["conf"])}</dd></div>
       <div><dt>Host</dt><dd>{E(PAPER["inst"])}</dd></div>
       <div><dt>Status</dt><dd class="ivp__st">{E(PAPER["status"])}</dd></div>
