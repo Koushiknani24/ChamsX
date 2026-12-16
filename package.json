@@ -1,0 +1,11 @@
+{
+  "name": "chamsx-website",
+  "private": true,
+  "description": "CHAMSX website: static pages plus a Vercel function for the contact form (Resend).",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test tests/contact.test.js",
+    "check": "node --check assets/js/main.js && node --check api/contact.js && node --check api/_lib/enquiry.js",
+    "rebuild": "python3 source/build.py . framer-cms"
+  }
+}

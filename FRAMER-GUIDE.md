@@ -46,9 +46,8 @@ Use the component in the loader, the hero tagline, section dividers, the footer 
 | Our Work | Case study rows (light band) | Image clip reveal, zoom on hover, `>>` chevrons. |
 | Node canvas | Product canvas section | Idea → Growth flow with animated wires and a moving pulse. |
 | Development approach | Feature tabs | Scroll-linked progress rail DISCOVER → LAUNCH above the tabs, with auto-advance and a progress bar on the active tab. |
-| Industries | Cards grid | Greyscale art turns blue on hover. |
 | Founder | Team section, one profile | ASCII placeholder until the photo arrives. |
-| Associated companies (About) | Three identity cards | The official logos on light tiles, shown unaltered. The CHAMSX card is dark with blue light. Use the heading and wording from the coded site. Do not describe a parent or subsidiary relationship. |
+| Research partner (About) | Split section | GARRF card linking to garrf.in, with research themes. No claims of joint projects or outcomes. |
 | Final CTA and footer | CTA plus dark footer | Forward X divider, a dark footer with the large wordmark rising into view, and the footer Forward X. |
 
 **Remove from Armory:** testimonials, pricing, client logos, invented stats and extra team members.
@@ -64,7 +63,7 @@ Respect reduced motion. Framer's "Reduced motion" toggle in Site Settings should
 ## 6. CMS collections
 Import each CSV via **CMS → New Collection → Import CSV**:
 - `services.csv`
-- `industries.csv`
+- `business-types.csv`
 - `projects.csv` (Status: Demonstration until confirmed)
 - `faq.csv`
 - `insights.csv` (headers only; keep it unpublished until there are real articles)
@@ -85,7 +84,7 @@ Use the native Form component and send it to **chamsx.official@gmail.com**. Fiel
 
 Turn on spam protection.
 
-The coded site already sends to that address through FormSubmit. The first real enquiry triggers an activation email from FormSubmit, and the owner must click **Activate Form** once.
+The coded site sends enquiries through its own endpoint (`api/contact.js`) and Resend. See README.md for the environment variables.
 
 ## 8. Launch checklist
 - Set the real domain: replace `www.chamsx.com` in `source/data.py` and rebuild, or set it in Framer.

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.chamsx.com/sitemap.xml
+Sitemap: https://chamsx.vercel.app/sitemap.xml

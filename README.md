@@ -6,6 +6,8 @@
 | Folder | Contents |
 |---|---|
 | `*.html`, `assets/` | The complete static website at the repository root: 21 pages, CSS, JS, fonts and brand assets. It is ready to host as-is. |
+| `api/` | Vercel serverless function for the contact form (`api/contact.js`), which sends two emails through Resend. |
+| `tests/` | Tests for the contact endpoint (`npm test`). |
 | `source/` | The Python generator. Content is in `data.py`, pages are built by `build.py`, and the line-art illustrations come from `iso.py`. |
 | `framer-cms/` | CSV files to import into Framer CMS collections. |
 | `brand-source/` | Original official CHAMS logo files. |
@@ -31,5 +33,37 @@ The site deploys from the repository root with no build command:
 
 ## Notes
 - The CHAMSX logo files in `assets/brand/` are final. Do not redraw or recolour them.
-- The enquiry form sends to chamsx.official@gmail.com via FormSubmit. The first submission triggers an activation email that must be confirmed once.
 - Animations respect the operating system's reduced-motion setting.
+
+## Contact form and email (Resend)
+The form posts JSON to `/api/contact`. The function then sends two emails:
+1. **To CHAMSX:** "New Project Enquiry — [Name]", with every field, the submission time and a reference such as `CX-20261216-AB12CD`. The visitor's address is set as reply-to.
+2. **To the visitor:** "We've Received Your Enquiry — CHAMSX", with the same reference, in HTML and plain text.
+
+The visitor sees a success message only after Resend accepts the email to CHAMSX. If only the confirmation to the visitor fails, the enquiry is still kept (it is already in the inbox), the visitor is told, and an `ack_failed_ALERT` line is written to the Vercel function logs.
+
+Safeguards:
+- Server-side validation and sanitising of every field.
+- A honeypot field and a minimum fill time.
+- A same-origin check.
+- A per-IP rate limit (5 enquiries per 10 minutes, best effort per instance).
+- Resend idempotency keys, so retries never send duplicates.
+- Logs that contain only references and email IDs, never personal data.
+
+### Set these in Vercel (Project → Settings → Environment Variables)
+| Variable | Value |
+|---|---|
+| `RESEND_API_KEY` | Your Resend API key. Never commit it. |
+| `CONTACT_TO` | `chamsx.official@gmail.com` |
+| `CONTACT_FROM` | `CHAMSX <hello@your-domain>` once the domain is verified in Resend (Domains → Add domain, then add the SPF, DKIM and MX DNS records it shows). Leave it empty until then. |
+
+Until a domain is verified, Resend's test sender can only deliver to the email address of the Resend account itself. Enquiries reach CHAMSX only if that address is `CONTACT_TO`, and visitor confirmations will fail. The site handles both cases correctly.
+
+For a rate limit shared across all instances, add a store such as Upstash Redis and replace the in-memory map in `api/contact.js`.
+
+## Checks
+```bash
+npm test          # contact endpoint: validation, both emails, partial failure, spam, rate limit
+npm run check     # syntax check for the browser and server JavaScript
+python3 source/build.py . framer-cms   # regenerate pages
+```

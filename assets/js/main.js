@@ -387,6 +387,7 @@
   /* ---------- Verified contact details ---------- */
   var wa = (CFG.whatsappNumber || "").replace(/[^\d]/g, "");
   if (wa) document.querySelectorAll("[data-wa-pending]").forEach(function (el) { el.hidden = true; });
+  if (wa) document.querySelectorAll("[data-wa-row]").forEach(function (el) { el.hidden = false; });
   document.querySelectorAll("[data-whatsapp]").forEach(function (el) {
     if (!wa) { el.hidden = true; return; }
     el.hidden = false; el.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(CFG.whatsappMessage || "Hello CHAMSX, I would like to discuss a project."); el.target = "_blank"; el.rel = "noopener";
@@ -396,23 +397,31 @@
     el.hidden = false; var a = el.tagName === "A" ? el : el.querySelector("a"); if (a) { a.href = "mailto:" + CFG.email; if (!a.dataset.keep) a.textContent = CFG.email; }
   });
 
-  /* ---------- Enquiry form ---------- */
+  /* ---------- Enquiry form (posts to /api/contact, which sends both emails through Resend) ---------- */
   var params = new URLSearchParams(location.search);
+  function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+  }
   document.querySelectorAll("form[data-enquiry]").forEach(function (form) {
     var status = form.querySelector(".form__status"), btn = form.querySelector("button[type=submit]"), started = Date.now();
-    if (params.get("type")) { var et = form.querySelector("[name=enquiry_type]"); if (et && [].some.call(et.options, function (o) { return o.value === params.get("type"); })) et.value = params.get("type"); }
-    if (params.get("service")) { var sv = form.querySelector("[name=service]"); if (sv && [].some.call(sv.options, function (o) { return o.value === params.get("service"); })) sv.value = params.get("service"); }
-    var endpoint = CFG.formEndpoint || (CFG.email ? "https://formsubmit.co/ajax/" + CFG.email : "");
-    function show(cls, msg) { status.className = "form__status " + cls; status.textContent = msg; status.setAttribute("role", cls === "is-error" ? "alert" : "status"); }
-    if (!endpoint) { show("is-info", "The enquiry form is being connected. Until then, please reach CHAMSX through the founder's LinkedIn profile."); btn.disabled = true; }
+    var submissionId = uid(), busy = false;
+    function preset(name, val) { var el = form.querySelector("[name=" + name + "]"); if (el && val && [].some.call(el.options, function (o) { return o.value === val; })) el.value = val; }
+    preset("enquiry_type", params.get("type")); preset("service", params.get("service"));
+    var endpoint = CFG.formEndpoint || "";
+    function show(cls, html) { status.className = "form__status " + cls; status.innerHTML = html; status.setAttribute("role", cls === "is-error" ? "alert" : "status"); }
+    function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+    var mailto = CFG.email ? '<a href="mailto:' + esc(CFG.email) + '">' + esc(CFG.email) + "</a>" : "us by email";
+    if (!endpoint) { show("is-info", "The enquiry form is being connected. Until then, please email " + mailto + "."); btn.disabled = true; }
     function validate(f) {
       var wrap = f.closest(".field"); if (!wrap) return true;
       var err = wrap.querySelector(".field__error"), v = (f.value || "").trim(), msg = "";
-      if (f.required && !v) msg = "This field is required.";
-      else if (f.type === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) msg = "Please enter a valid email address.";
-      else if (f.type === "tel" && v && !/^[+()\d\s-]{7,20}$/.test(v)) msg = "Please enter a valid phone number.";
+      if (f.required && !v) msg = f.tagName === "SELECT" ? "Please choose an option." : "This field is required.";
+      else if (f.type === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) msg = "Please enter a valid email address, like name@company.com.";
+      else if (f.type === "tel" && v && !/^[+()\d\s-]{7,20}$/.test(v)) msg = "Please enter a valid phone number, including the country code.";
+      else if (f.name === "name" && v && v.length < 2) msg = "Please enter your full name.";
       else if (f.name === "description" && v && v.length < 20) msg = "Please tell us a little more (at least 20 characters).";
-      wrap.classList.toggle("has-error", !!msg); f.setAttribute("aria-invalid", !!msg); if (err) err.textContent = msg;
+      wrap.classList.toggle("has-error", !!msg); f.setAttribute("aria-invalid", msg ? "true" : "false"); if (err) err.textContent = msg;
       return !msg;
     }
     form.querySelectorAll("input,select,textarea").forEach(function (f) {
@@ -422,25 +431,104 @@
     });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (busy) return;
       var ok = true, first = null;
       form.querySelectorAll(".field input,.field select,.field textarea").forEach(function (f) { if (!validate(f)) { ok = false; first = first || f; } });
-      if (!ok) { show("is-error", "Please correct the highlighted fields and try again."); first.focus(); return; }
-      if (form.querySelector("[name=_honey]").value || Date.now() - started < 3000) { show("is-success", "Thank you. Your enquiry has been received."); form.reset(); return; }
+      if (!ok) { show("is-error", "Please check the highlighted fields and try again."); first.focus(); return; }
       if (!endpoint) return;
-      btn.disabled = true; btn.classList.add("is-loading");
-      var fd = new FormData(form); fd.delete("_honey");
-      if (CFG.formAccessKey) fd.append("access_key", CFG.formAccessKey);
-      fd.append("_subject", "New CHAMSX enquiry: " + (fd.get("enquiry_type") || "Project") + " / " + (fd.get("name") || ""));
-      fd.append("subject", "New CHAMSX enquiry: " + (fd.get("enquiry_type") || "Project"));
-      fd.append("_template", "table"); fd.append("_captcha", "false");
-      fetch(endpoint, { method: "POST", body: fd, headers: { Accept: "application/json" } })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.success === false || j.success === "false") throw new Error(j.message || "failed"); }); })
-        .then(function () { form.reset(); show("is-success", "Thank you. Your enquiry has been sent. CHAMSX will get back to you shortly."); })
-        .catch(function () { show("is-error", "Something went wrong while sending your enquiry. Please try again, or email " + (CFG.email || "us") + " directly."); })
-        .finally(function () { btn.disabled = false; btn.classList.remove("is-loading"); });
+      var data = {};
+      new FormData(form).forEach(function (v, k) { data[k] = typeof v === "string" ? v.trim() : ""; });
+      data.submissionId = submissionId; data.elapsedMs = Date.now() - started; data.page = location.pathname;
+      busy = true; btn.disabled = true; btn.classList.add("is-loading"); btn.setAttribute("aria-busy", "true");
+      show("is-info", "Sending your enquiry…");
+      var ctrl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+      fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data), signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; }); })
+        .then(function (res) {
+          var j = res.j || {};
+          if (res.r.ok && j.ok) {
+            form.reset(); submissionId = uid(); started = Date.now();
+            var msg = "<b>Thank you. Your enquiry has been received.</b> Your reference is <b>" + esc(j.reference || "") + "</b>. ";
+            msg += j.confirmationSent ? "We've sent a confirmation to your email address." : "We'll reply to the email address you provided.";
+            show("is-success", msg);
+            return;
+          }
+          if (res.r.status === 400 && j.fields) {
+            Object.keys(j.fields).forEach(function (k) { var f = form.querySelector("[name=" + k + "]"); if (!f) return; var w = f.closest(".field"); if (w) { w.classList.add("has-error"); var er = w.querySelector(".field__error"); if (er) er.textContent = j.fields[k]; f.setAttribute("aria-invalid", "true"); } });
+            show("is-error", esc(j.message || "Please check the highlighted fields and try again."));
+            return;
+          }
+          if (res.r.status === 429) { show("is-error", "You've sent several enquiries in a short time. Please wait a few minutes and try again, or email " + mailto + "."); return; }
+          throw new Error(j.message || "failed");
+        })
+        .catch(function () { show("is-error", "We couldn't send your enquiry just now. Nothing was submitted. Please try again in a moment, or email " + mailto + " directly."); })
+        .finally(function () { clearTimeout(timer); busy = false; btn.disabled = false; btn.classList.remove("is-loading"); btn.removeAttribute("aria-busy"); });
     });
   });
 
+  /* ---------- Services: business-type selector, section index, architecture ---------- */
+  document.querySelectorAll("[data-aud]").forEach(function (box) {
+    var tabs = [].slice.call(box.querySelectorAll(".aud__tab"));
+    function pick(t, focus) {
+      tabs.forEach(function (x) { var on = x === t; x.classList.toggle("is-active", on); x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; var p = document.getElementById(x.getAttribute("aria-controls")); if (p) p.hidden = !on; });
+      if (focus) t.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { pick(t); });
+      t.addEventListener("keydown", function (e) {
+        var k = e.key, n = null;
+        if (k === "ArrowRight" || k === "ArrowDown") n = tabs[(i + 1) % tabs.length];
+        else if (k === "ArrowLeft" || k === "ArrowUp") n = tabs[(i - 1 + tabs.length) % tabs.length];
+        else if (k === "Home") n = tabs[0]; else if (k === "End") n = tabs[tabs.length - 1];
+        if (n) { e.preventDefault(); pick(n, true); }
+      });
+    });
+    document.querySelectorAll("[data-aud-go]").forEach(function (a) {
+      a.addEventListener("click", function () { var t = document.getElementById("aud-t-" + a.dataset.audGo); if (t) pick(t); });
+    });
+  });
+  var spyLinks = [].slice.call(document.querySelectorAll("[data-spy]"));
+  if (spyLinks.length) {
+    var spyIO = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { if (e.isIntersecting) spyLinks.forEach(function (a) { a.classList.toggle("is-on", a.dataset.spy === e.target.id); }); });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    spyLinks.forEach(function (a) { var t = document.getElementById(a.dataset.spy); if (t) spyIO.observe(t); });
+  }
+  document.querySelectorAll("[data-arch]").forEach(function (el) {
+    new IntersectionObserver(function (en, o) { if (en[0].isIntersecting) { el.classList.add("is-in"); o.disconnect(); } }, { threshold: .25 }).observe(el);
+  });
+  document.querySelectorAll("[data-art]").forEach(function (el) {
+    new IntersectionObserver(function (en, o) { if (en[0].isIntersecting) { el.classList.add("is-in"); o.disconnect(); } }, { threshold: .3 }).observe(el);
+  });
+
+  /* ---------- Build Your Idea: the idea grows as you scroll ---------- */
+  document.querySelectorAll("[data-iv]").forEach(function (iv) {
+    var steps = [].slice.call(document.querySelectorAll("[data-ist]")), dots = [].slice.call(document.querySelectorAll(".ip__dot"));
+    var nEl = document.querySelector("[data-iv-n]"), tEl = document.querySelector("[data-iv-t]"), rail = document.querySelector(".ip__rail i");
+    var cur = -1;
+    function set(i) {
+      if (i === cur) return; cur = i;
+      iv.dataset.stage = i;
+      steps.forEach(function (s, k) { s.classList.toggle("is-on", k === i); s.classList.toggle("is-past", k < i); });
+      dots.forEach(function (d, k) { d.classList.toggle("is-on", k <= i); d.setAttribute("aria-current", k === i ? "step" : "false"); });
+      if (rail) rail.style.transform = "scaleX(" + (steps.length > 1 ? i / (steps.length - 1) : 1) + ")";
+      if (nEl) nEl.textContent = ("0" + (i + 1)).slice(-2);
+      if (tEl) tEl.textContent = steps[i].querySelector(".ist__t").textContent;
+    }
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { if (e.isIntersecting) set(+e.target.dataset.ist); });
+    }, { rootMargin: "-48% 0px -48% 0px" });
+    steps.forEach(function (s) { io.observe(s); });
+    dots.forEach(function (d) {
+      d.addEventListener("click", function () {
+        var t = steps[+d.dataset.go]; if (!t) return;
+        var y = t.getBoundingClientRect().top + scrollY - innerHeight / 2 + t.offsetHeight / 2;
+        if (window.__lenis) window.__lenis.scrollTo(y); else scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+        set(+d.dataset.go);
+      });
+    });
+    set(0);
+  });
 
   /* ---- Signature effects (v2.1) ---- */
   var fine = window.matchMedia("(pointer: fine)").matches;

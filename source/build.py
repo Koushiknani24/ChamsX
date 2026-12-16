@@ -27,8 +27,8 @@ def btn(label, href, kind="", extra=""):
     return f'<a class="{cls}" href="{href}"{extra}><span class="btn__icon">{CHEV}{CHEV}</span><span class="btn__label">{E(label)}</span></a>'
 def label(t): return f'<p class="label">{E(t)}</p>'
 
-NAV = [("Home","index.html"),("Services","services.html"),("Industries","industries.html"),("Our Work","work.html"),("About Us","about.html"),("Let's Build Your Idea","build-your-idea.html"),("Contact","contact.html")]
-SEARCH = '<meta name="claude:search" content="A dark, premium multi-page company website for CHAMSX, an AI-first software development company. Visitors browse services, industries, demo projects, a founder profile and a project enquiry form. Isometric block-field hero, ASCII art animations, mono labels and electric-blue Forward X logo, similar to a modern AI agency template.">\n'
+NAV = [("Home","index.html"),("Services","services.html"),("Our Work","work.html"),("About Us","about.html"),("Let's Build Your Idea","build-your-idea.html"),("Contact","contact.html")]
+SEARCH = '<meta name="claude:search" content="A dark, premium multi-page company website for CHAMSX, an AI-first software development company. Visitors browse six services, business types served, genuine projects with screenshots, a founder profile, a research partner and a project enquiry form. Isometric block-field hero, ASCII art animations, mono labels and electric-blue Forward X logo, similar to a modern AI agency template.">\n'
 
 def head(title, desc, path, lds=None, og_type="website"):
     url = SITE_URL + "/" + ("" if path == "index.html" else path)
@@ -93,10 +93,8 @@ def header(current):
 
 def footer():
     svc = "".join(f'<li><a href="service-{s["slug"]}.html">{E(s["title"])}</a></li>' for s in SERVICES)
-    quick = "".join(f'<li><a href="{h}">{t}</a></li>' for t, h in [("Home","index.html"),("Services","services.html"),("Industries","industries.html"),("Our Work","work.html"),("About","about.html"),("Let's Build Your Idea","build-your-idea.html"),("Contact","contact.html")])
-    assoc = ""
-    if SHOW_ASSOCIATED:
-        assoc = '<div class="footer__assoc"><span>Associated companies</span>' + "".join(f'<a href="{u}" target="_blank" rel="noopener">{E(n)} {EXT}</a>' for n, u in ASSOCIATED) + '</div>'
+    quick = "".join(f'<li><a href="{h}">{t}</a></li>' for t, h in [("Home","index.html"),("Services","services.html"),("Our Work","work.html"),("About","about.html"),("Let's Build Your Idea","build-your-idea.html"),("Contact","contact.html")])
+    assoc = f'<div class="footer__assoc"><span>Research partner</span><a href="{GARRF["url"]}" target="_blank" rel="noopener">{E(GARRF["name"])} ({GARRF["short"]}) {EXT}</a></div>'
     return f'''<footer class="footer">
   <div class="container">
     <div class="footer__grid">
@@ -208,20 +206,11 @@ def services_grid():
 </article>''')
     return f'<div class="svc-grid rv-st">{"".join(out)}</div>'
 
-def industries_grid():
-    out = []
-    for i, ind in enumerate(INDUSTRIES):
-        out.append(f'''<article class="ind" id="{ind["slug"]}">
-  <div class="ind__art"><div class="art">{art(i)}</div><span class="ico">{ic(ind["icon"])}</span></div>
-  <div class="ind__body"><span class="ind__n">// 0{i+1}</span><h3>{E(ind["title"])}</h3><p>{E(ind["short"])}</p></div>
-</article>''')
-    return f'<div class="ind-grid rv-st">{"".join(out)}</div>'
-
 def work_rows(projects):
     out = []
     for p in projects:
         out.append(f'''<article class="row" data-cat="{p["cats"]}">
-  <div class="row__thumb">{mock(p["mock"])}</div>
+  <div class="row__thumb row__thumb--shot"><img src="assets/work/{p["shots"][0][0]}.webp" alt="" width="{p["shots"][0][2]}" height="{p["shots"][0][3]}" loading="lazy" decoding="async"></div>
   <div class="row__tag"><b>//{E(p["status"]).upper()}</b>{E(p["category"])}</div>
   <div><h3>{E(p["name"])}</h3><p>{E(p["short"])}</p></div>
   <span class="row__chev">{DCHEV}</span>
@@ -229,7 +218,7 @@ def work_rows(projects):
 </article>''')
     return "".join(out)
 
-NODE_POS = [(9, 30), (27, 30), (45, 30), (63, 30), (82, 30), (82, 62)]
+NODE_POS = [(8, 30), (23, 30), (38, 30), (53, 30), (68, 30), (84, 30), (84, 62)]
 def node_flow():
     nodes = "".join(f'<button class="node" type="button" style="left:{x}%;top:{y}%" data-title="{E(t)}" data-text="{E(d)}" aria-pressed="false"><span class="node__box">{ic(i)}</span><span class="node__label">{E(t)}</span><span class="node__sub">step 0{n+1}</span></button>' for n, ((i, t, d), (x, y)) in enumerate(zip(JOURNEY, NODE_POS)))
     side = "".join(f"<span>{E(x)}</span>" for x in IDEA_LIST)
@@ -349,15 +338,10 @@ def build_home():
 
 {why_split()}
 
-<section class="section" aria-labelledby="ind-h"><div class="container">
-  <div class="head"><div class="head__inner">{label("Industries we serve")}<h2 id="ind-h" class="h2" data-split>Technology for Every Ambition.</h2><p class="lead rv">Every industry has its own challenges. We bring flexible engineering and AI to the problems that matter most in each.</p></div><div class="head__aside rv">{btn("Explore Industries","industries.html")}</div></div>
-  {industries_grid()}
-</div></section>
-
 <section class="section section--light" aria-labelledby="work-h"><div class="container">
-  <div class="head"><div class="head__inner">{label("Our work")}<h2 id="work-h" class="h2" data-split>Ideas Engineered Into Reality.</h2><p class="lead rv">Products and demonstrations that show how we approach AI, data and software engineering. Each one is clearly labelled.</p></div></div>
+  <div class="head"><div class="head__inner">{label("Our work")}<h2 id="work-h" class="h2" data-split>Ideas Engineered Into Reality.</h2><p class="lead rv">Real software, AI and data products, shown with real screenshots. Each one is labelled with its status.</p></div></div>
   <div class="rows rv-st">{work_rows(PROJECTS)}</div>
-  <div class="rows-foot rv"><span>Demonstrations are concept builds, not client deployments.</span>{btn("View All Work","work.html","dark")}</div>
+  <div class="rows-foot rv"><span>Genuine projects only. No invented clients or results.</span>{btn("View All Work","work.html","dark")}</div>
 </div></section>
 
 <section class="section section--dots" aria-labelledby="idea-h"><div class="container">
@@ -378,178 +362,316 @@ def build_home():
          "index.html", body, [ORG_LD, {"@context":"https://schema.org","@type":"WebSite","name":"CHAMSX","url":SITE_URL},
          {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in FAQ]}])
 
+SVC_BY_SLUG = {s["slug"]: s for s in SERVICES}
+AUD_BY_KEY = {a["key"]: a for a in AUDIENCES}
+SVC_ENQ = {"web-mobile-development":"web","ai-machine-learning":"ai","custom-software-saas":"software","automation-integration":"automation","cloud-devops":"cloud","data-digital-intelligence":"data"}
+
+def contact_href(service=None, etype=None):
+    q = []
+    if etype: q.append("type=" + etype.replace(" ", "%20").replace("/", "%2F"))
+    if service: q.append("service=" + service)
+    return "contact.html" + ("?" + "&amp;".join(q) if q else "")
+
+def status_badge(st):
+    return f'<span class="badge badge--{st.split()[0].lower()}">{E(st)}</span>'
+
+def arch_diagram():
+    """Animated service architecture: the Forward X hub with six services in orbit."""
+    pts = [(50, 9), (88, 30), (88, 70), (50, 91), (12, 70), (12, 30)]
+    wires = "".join(f'<path class="arch__wire" d="M105 50 L{x*2.1:.1f} {y}" pathLength="1"/>' for x, y in pts)
+    pulses = "".join(f'<circle class="arch__pulse" r="1.1"><animateMotion dur="2.7s" begin="{k*0.45}s" repeatCount="indefinite" path="M105 50 L{x*2.1:.1f} {y}"/></circle>' for k, (x, y) in enumerate(pts))
+    nodes = "".join(f'''<a class="arch__node" href="#svc-{s["slug"]}" style="left:{x}%;top:{y}%"><span class="arch__ico">{ic(s["icon"])}</span><span class="arch__t"><small>{s["num"]}</small>{E(s["title"])}</span></a>''' for s, (x, y) in zip(SERVICES, pts))
+    return f'''<div class="arch" data-arch>
+  <svg class="arch__svg" viewBox="0 0 210 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle class="arch__ring" cx="105" cy="50" r="30"/><circle class="arch__ring arch__ring--2" cx="105" cy="50" r="44"/>{wires}{pulses}</svg>
+  <div class="arch__hub" data-fx>{FX("fx--hub")}<small>CHAMSX</small></div>
+  {nodes}
+</div>'''
+
+def audience_block(heading_tag="h2", hid="stage-h"):
+    tabs = "".join(f'<button class="aud__tab{" is-active" if n == 0 else ""}" type="button" role="tab" id="aud-t-{a["key"]}" aria-controls="aud-p-{a["key"]}" aria-selected="{"true" if n == 0 else "false"}" tabindex="{0 if n == 0 else -1}"><span class="aud__ico">{ic(a["icon"])}</span><span>{E(a["title"])}</span></button>' for n, a in enumerate(AUDIENCES))
+    panels = ""
+    for n, a in enumerate(AUDIENCES):
+        types = "".join(f"<li>{E(t)}</li>" for t in a["types"])
+        builds = "".join(f'<li><span class="aud__k">0{k+1}</span>{E(b)}</li>' for k, b in enumerate(a["builds"]))
+        links = "".join(f'<a class="aud__svc" href="service-{sl}.html"><small>{SVC_BY_SLUG[sl]["num"]}</small>{E(SVC_BY_SLUG[sl]["title"])} {ARROW}</a>' for sl in a["svc"])
+        panels += f'''<div class="aud__panel" role="tabpanel" id="aud-p-{a["key"]}" aria-labelledby="aud-t-{a["key"]}"{"" if n == 0 else " hidden"}>
+  <div class="aud__who"><small>Who</small><ul class="aud__types">{types}</ul></div>
+  <div class="aud__what"><small>What CHAMSX can build</small><ul class="aud__builds">{builds}</ul></div>
+  <div class="aud__links"><small>Relevant services</small>{links}</div>
+</div>'''
+    return f'''<section class="section section--light" id="every-stage" aria-labelledby="{hid}"><div class="container">
+  <div class="head"><div class="head__inner">{label("Businesses we serve")}<{heading_tag} id="{hid}" class="h2" data-split>Technology for Every Stage of Business.</{heading_tag}><p class="lead rv">From a freelancer's first website to an enterprise platform, CHAMSX isn't limited to one industry or company size. Choose where you are today to see what we can build.</p></div></div>
+  <div class="aud rv" data-aud><div class="aud__tabs" role="tablist" aria-label="Business types">{tabs}</div><div class="aud__panels">{panels}</div></div>
+</div></section>'''
+
 def build_services():
-    body = phero("Services", "Technology That Moves You <span class='accent'>Forward.</span>",
-        "From websites and mobile apps to AI systems, automation, cloud and data, CHAMSX brings every capability you need to build, automate and grow.",
-        [("Home","index.html"),("Services",None)], btn("Start a Project","contact.html","blue"), "blocks", meta="<b>06</b> service lines<br>One delivery team")
-    body += f'<section class="section section--dots"><div class="container">{services_grid()}</div></section>'
-    body += f'<section class="section" style="padding-top:0"><div class="container"><div class="head"><div class="head__inner">{label("How we work")}<h2 class="h2" data-split>From Concept to Creation.</h2></div></div>{tabs_block()}</div></section>'
+    idx = "".join(f'<a href="#svc-{s["slug"]}" data-spy="svc-{s["slug"]}"><small>{s["num"]}</small><span>{E(s["title"])}</span></a>' for s in SERVICES)
+    body = f'''<section class="shero" aria-labelledby="sh-h"><div class="container">
+  {crumbs([("Home","index.html"),("Services",None)])}{label("Services")}
+  <h1 id="sh-h" class="shero__title" data-split>Technology Solutions for <span class="accent">Ambitious</span> Businesses.</h1>
+  <div class="shero__grid"><p class="lead fade-up d1">Six connected services and one team. We combine software engineering, AI, automation, cloud and data so what we build works together, for individuals, startups and established organisations alike.</p>
+  <div class="btn-row fade-up d2">{btn("Start a Project","contact.html","blue")}{btn("Which service fits?","#every-stage","ghost")}</div></div>
+  {arch_diagram()}
+</div></section>
+<nav class="sindex" aria-label="Services on this page"><div class="container sindex__in">{idx}</div></nav>'''
+    for n, s in enumerate(SERVICES):
+        caps = "".join(f'<li><b>{E(t)}</b><span>{E(d)}</span></li>' for t, d in s["caps"])
+        uses = "".join(f"<li>{E(u)}</li>" for u in s["uses"])
+        auds = "".join(f'<a href="#every-stage" data-aud-go="{k}">{E(AUD_BY_KEY[k]["title"])}</a>' for k in s["aud"])
+        projs = [p for p in PROJECTS if s["slug"] in p["svc"]]
+        plinks = "".join(f'<a class="sx__proj" href="work-{p["slug"]}.html"><img src="assets/work/{p["shots"][0][0]}.webp" alt="" width="{p["shots"][0][2]}" height="{p["shots"][0][3]}" loading="lazy" decoding="async"><span><small>Related project</small>{E(p["name"])}</span></a>' for p in projs[:1])
+        flip = " sx--flip" if n % 2 else ""
+        tone = " sx--light" if n in (1, 4) else ""
+        body += f'''<section class="sx{flip}{tone}" id="svc-{s["slug"]}" aria-labelledby="svc-{s["slug"]}-h"><div class="container">
+  <div class="sx__head"><span class="sx__num" aria-hidden="true">{s["num"]}</span><div>{label(f"Service {s['num']}")}<h2 id="svc-{s["slug"]}-h" class="sx__title" data-split>{E(s["title"])}</h2></div></div>
+  <div class="sx__grid">
+    <div class="sx__art clip-in" data-art>{SERVICE_ART[s["icon"]]()}</div>
+    <div class="sx__body">
+      <p class="sx__intro rv">{E(s["intro"])}</p>
+      <ul class="sx__caps rv-st">{caps}</ul>
+      <div class="sx__uses rv"><small>Practical examples</small><ul>{uses}</ul></div>
+      <div class="sx__aud rv"><small>Often for</small><div>{auds}</div></div>
+      {f'<div class="rv">{plinks}</div>' if plinks else ""}
+      <div class="btn-row rv">{btn("Explore " + s["title"], f"service-{s['slug']}.html", "dark" if tone else "")}{btn("Enquire", contact_href(s["slug"]), "blue")}</div>
+    </div>
+  </div>
+</div></section>'''
+    body += f'<div class="container"><p class="support-note rv">{ic("check")}<span>{E(SUPPORT_NOTE)}</span></p></div>'
+    body += audience_block()
+    body += f'<section class="section"><div class="container"><div class="head"><div class="head__inner">{label("How we work")}<h2 class="h2" data-split>From Concept to Creation.</h2></div></div>{tabs_block()}</div></section>'
     body += faq_block() + final_cta()
     ld = {"@context":"https://schema.org","@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"url":f"{SITE_URL}/service-{s['slug']}.html","name":s["title"]} for i,s in enumerate(SERVICES)]}
-    page("services.html","Services","Explore CHAMSX services: web and mobile development, AI and machine learning, custom software and SaaS, automation, cloud and DevOps, and data intelligence.","services.html",body,[ld, crumbs_ld([("Home",""),("Services","services.html")])])
-    enq_map = {"web":"Website or Application Development","ai":"AI Solution","software":"Custom Software","automation":"Automation","cloud":"Other","data":"Other"}
+    page("services.html","Services","CHAMSX services: web and mobile development, AI and machine learning, custom software and SaaS, automation and integration, cloud and DevOps, and data intelligence, for individuals, startups and businesses of every size.","services.html",body,[ld, crumbs_ld([("Home",""),("Services","services.html")])])
+
     for i, s in enumerate(SERVICES):
-        caps = "".join(f'<div class="cap"><span class="n">0{k+1}</span><h3>{E(t)}</h3><p>{E(d)}</p></div>' for k, (t, d) in enumerate(s["caps"]))
+        caps = "".join(f'<div class="cap"><span class="n">{k+1:02d}</span><h3>{E(t)}</h3><p>{E(d)}</p></div>' for k, (t, d) in enumerate(s["caps"]))
         outs = "".join(f'<div><span class="iso-ico">{iso_small(["spark","partner","scale"][k])}</span><h3>{E(t)}</h3><p>{E(d)}</p></div>' for k, (t, d) in enumerate(s["outcomes"]))
+        uses = "".join(f'<li><span>{k+1:02d}</span>{E(u)}</li>' for k, u in enumerate(s["uses"]))
+        aud_cards = "".join(f'<div class="who"><span class="who__ico">{ic(AUD_BY_KEY[k]["icon"])}</span><h3>{E(AUD_BY_KEY[k]["title"])}</h3><p>{E(", ".join(AUD_BY_KEY[k]["builds"]))}.</p></div>' for k in s["aud"])
+        projs = [p for p in PROJECTS if s["slug"] in p["svc"]]
+        proj_html = ""
+        if projs:
+            proj_html = f'<section class="section section--light"><div class="container"><div class="head"><div class="head__inner">{label("Related work")}<h2 class="h2" data-split>Built with this service.</h2></div></div><div class="rows rv-st">{work_rows(projs)}</div></div></section>'
         nxt = SERVICES[(i + 1) % len(SERVICES)]
-        href = f'contact.html?service={s["slug"]}&amp;type={enq_map[s["icon"]].replace(" ","%20")}'
         body = phero(f"Service {s['num']}", E(s["title"]), E(s["intro"]), [("Home","index.html"),("Services","services.html"),(s["title"],None)],
-                     btn("Start a Project", href, "blue") + btn("All Services","services.html","ghost"), "blocks", meta=f"<b>// {s['num']}</b><br>{len(s['caps'])} capabilities")
+                     btn("Start a Project", contact_href(s["slug"]), "blue") + btn("All Services","services.html","ghost"), "blocks", meta=f"<b>// {s['num']}</b><br>{len(s['caps'])} capabilities")
         body += f'''<section class="section section--dots"><div class="container">
-  <div class="grid4" style="align-items:start"><div class="rv" style="padding-right:24px;margin-bottom:40px">{label("Key capabilities")}<div style="max-width:260px;color:rgba(255,255,255,.85)">{SERVICE_ART[s["icon"]]()}</div></div>
-  <div class="caps rv-st">{caps}</div></div>
+  <div class="grid4" style="align-items:start"><div class="rv sx__side">{label("Capabilities")}<div class="sx__art sx__art--side" data-art>{SERVICE_ART[s["icon"]]()}</div></div>
+  <div class="caps caps--2 rv-st">{caps}</div></div>
+  <p class="support-note rv">{ic("check")}<span>{E(SUPPORT_NOTE)}</span></p>
 </div></section>
 <section class="section section--light"><div class="container">
-  <div class="head"><div class="head__inner">{label("What you can expect")}<h2 class="h2" data-split>Built for outcomes.</h2><p class="lead rv">{E(s["short"])}</p></div></div>
-  <div class="feat3 rv-st">{outs}</div>
+  <div class="head"><div class="head__inner">{label("Who it's for")}<h2 class="h2" data-split>Practical, at every size.</h2><p class="lead rv">{E(s["short"])}</p></div></div>
+  <div class="who-grid rv-st">{aud_cards}</div>
+  <div class="uses rv"><small>Practical examples</small><ol>{uses}</ol></div>
 </div></section>
+<section class="section"><div class="container"><div class="head"><div class="head__inner">{label("What you can expect")}<h2 class="h2" data-split>Built for outcomes.</h2></div></div><div class="feat3 rv-st">{outs}</div></div></section>
+{proj_html}
 <section class="section"><div class="container"><div class="head"><div class="head__inner">{label("Our approach")}<h2 class="h2" data-split>From Concept to Creation.</h2></div></div>{tabs_block()}</div></section>
 <section class="section--tight"><div class="container"><a class="next" href="service-{nxt["slug"]}.html"><div><small>Next service / {nxt["num"]}</small><b>{E(nxt["title"])}</b></div>{ARROW}</a></div></section>
 {final_cta()}'''
         ld = {"@context":"https://schema.org","@type":"Service","name":s["title"],"description":s["short"],"provider":{"@type":"Organization","name":"CHAMSX","url":SITE_URL},"hasOfferCatalog":{"@type":"OfferCatalog","name":s["title"],"itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":t}} for t,_ in s["caps"]]}}
         page(f"service-{s['slug']}.html", s["title"], s["short"], "services.html", body, [ld, crumbs_ld([("Home",""),("Services","services.html"),(s["title"],f"service-{s['slug']}.html")])])
 
-def build_industries():
-    body = phero("Industries", "Technology for Every <span class='accent'>Ambition.</span>",
-        "We bring software engineering, AI and automation to the challenges that matter in each industry, adapting our approach to how your sector really works.",
-        [("Home","index.html"),("Industries",None)], btn("Start a Project","contact.html","blue"), "wave", meta="<b>08</b> industries")
-    body += f'<section class="section"><div class="container">{industries_grid()}</div></section>'
-    rows = ""
-    for i, ind in enumerate(INDUSTRIES):
-        sol = "".join(f'<div class="cap" style="grid-template-columns:60px 1fr"><span class="n">0{k+1}</span><h3>{E(x)}</h3></div>' for k, x in enumerate(ind["solutions"]))
-        rows += f'''<div class="grid4 rv" style="padding:44px 0;border-top:1px solid var(--light-line)"><div style="padding-right:24px;margin-bottom:20px"><span class="ind__n" style="color:var(--ink-2)">// 0{i+1}</span><h3 class="h3" style="margin-top:10px">{E(ind["title"])}</h3><p style="margin-top:12px;color:var(--ink-2);font-size:14.5px">{E(ind["short"])}</p></div><div class="caps" style="border-top:0">{sol}</div></div>'''
-    body += f'<section class="section section--light"><div class="container"><div class="head"><div class="head__inner">{label("Solutions by industry")}<h2 class="h2" data-split>What we can build for you.</h2><p class="lead rv">Examples of solutions CHAMSX can design and develop for each sector.</p></div></div>{rows}</div></section>'
-    body += final_cta()
-    page("industries.html","Industries","CHAMSX builds software, AI and automation solutions for startups, healthcare, education, real estate, retail, construction, hospitality and logistics.","industries.html",body,[crumbs_ld([("Home",""),("Industries","industries.html")])])
-
 def build_work():
-    filters = [("all","All"),("ai","AI"),("data","Data"),("software","Software"),("web","Web"),("automation","Automation")]
-    fb = "".join(f'<button type="button" class="filter{" is-active" if k == "all" else ""}" data-cat="{k}" aria-pressed="{"true" if k == "all" else "false"}">{t}</button>' for k, t in filters)
+    used = [st for st in STATUSES if any(p["status"] == st for p in PROJECTS)]
+    fb = '<button type="button" class="filter is-active" data-cat="all" aria-pressed="true">All</button>' + "".join(f'<button type="button" class="filter" data-cat="{st.split()[0].lower()}" aria-pressed="false">{E(st)}s</button>' for st in used)
+    cards = ""
+    for n, p in enumerate(PROJECTS):
+        shot = p["shots"][0]
+        stack = "".join(f"<li>{E(t)}</li>" for t in p["stack"][:5])
+        cards += f'''<article class="pcard{" pcard--flag" if p["flagship"] else ""}" data-cat="{p["status"].split()[0].lower()}">
+  <a class="pcard__media clip-in" href="work-{p["slug"]}.html" aria-label="View case study: {E(p["name"])}"><img src="assets/work/{shot[0]}.webp" alt="{E(shot[1])}" width="{shot[2]}" height="{shot[3]}" loading="{"eager" if n == 0 else "lazy"}" decoding="async"></a>
+  <div class="pcard__body">
+    <div class="pcard__meta">{status_badge(p["status"])}<span>{E(p["category"])}</span>{'<span class="pcard__flag">Flagship</span>' if p["flagship"] else ""}</div>
+    <h2 class="pcard__title"><a href="work-{p["slug"]}.html">{E(p["name"])}</a></h2>
+    <p>{E(p["short"])}</p>
+    <ul class="tags">{stack}</ul>
+    <a class="link" href="work-{p["slug"]}.html">Read the case study {ARROW}</a>
+  </div>
+</article>'''
+    legend = "".join(f"<li>{status_badge(st)}</li>" for st in STATUSES)
     body = phero("Our Work", "Ideas Engineered Into <span class='accent'>Reality.</span>",
-        "Products and demonstrations that show how CHAMSX approaches AI, data and software engineering. Each project is clearly labelled as client work or a demonstration.",
-        [("Home","index.html"),("Our Work",None)], "", "reel", meta=f"<b>0{len(PROJECTS)}</b> projects")
-    body += f'''<section class="section section--light"><div class="container">
-  <div class="filters rv" data-filters="#work-rows" role="group" aria-label="Filter projects">{fb}</div>
-  <div class="rows rv-st" id="work-rows">{work_rows(PROJECTS)}</div>
-  <div class="note rv" style="margin-top:40px">Projects marked DEMONSTRATION are concept builds created to showcase our capabilities. They are not client deployments.</div>
+        "Software, AI and data products built by CHAMSX, shown with real screenshots and labelled with their true status.",
+        [("Home","index.html"),("Our Work",None)], "", "reel", meta=f"<b>{len(PROJECTS):02d}</b> projects<br>Genuine work only")
+    body += f'''<section class="section"><div class="container">
+  <div class="filters rv" data-filters="#work-grid" role="group" aria-label="Filter projects by status">{fb}</div>
+  <div class="pgrid" id="work-grid">{cards}</div>
+  <div class="legend rv"><small>How we label work</small><ul>{legend}</ul><p>We only show projects with real information and real screenshots. More projects are added as their details are confirmed.</p></div>
 </div></section>{final_cta()}'''
-    page("work.html","Our Work","Explore CHAMSX projects and demonstrations across AI, predictive analytics, custom software and web applications.","work.html",body,[crumbs_ld([("Home",""),("Our Work","work.html")])])
+    page("work.html","Our Work","Genuine CHAMSX projects across AI, data and custom software, shown with real screenshots and clear status labels.","work.html",body,[crumbs_ld([("Home",""),("Our Work","work.html")])])
     for i, p in enumerate(PROJECTS):
-        feats = "".join(f'<div class="cap" style="grid-template-columns:60px 1fr"><span class="n">0{k+1}</span><h3>{E(f)}</h3></div>' for k, f in enumerate(p["features"]))
+        feats = "".join(f'<div class="cap" style="grid-template-columns:60px 1fr"><span class="n">{k+1:02d}</span><h3>{E(f)}</h3></div>' for k, f in enumerate(p["features"]))
+        gal = "".join(f'<figure class="shot{" shot--phone" if w < 600 else ""} clip-in"><img src="assets/work/{f}.webp" alt="{E(alt)}" width="{w}" height="{h}" loading="lazy" decoding="async"><figcaption>{E(alt)}</figcaption></figure>' for f, alt, w, h in p["shots"][1:])
+        svcs = "".join(f'<a href="service-{sl}.html">{E(SVC_BY_SLUG[sl]["title"])}</a>' for sl in p["svc"])
+        links = ""
+        if p.get("live"): links += btn("View live project", p["live"], "blue", ' target="_blank" rel="noopener"')
+        if p.get("repo"): links += btn("Source on GitHub", p["repo"], "ghost", ' target="_blank" rel="noopener"')
         nxt = PROJECTS[(i + 1) % len(PROJECTS)]
-        body = phero(p["category"], E(p["name"]), E(p["short"]), [("Home","index.html"),("Our Work","work.html"),(p["name"],None)], "", "reel", meta=f"<b>//{E(p['status']).upper()}</b>")
+        shot = p["shots"][0]
+        body = phero(p["category"], E(p["name"]), E(p["short"]), [("Home","index.html"),("Our Work","work.html"),(p["name"],None)], links, "reel", meta=status_badge(p["status"]))
         body += f'''<section class="section section--tight"><div class="container">
-  <div class="case-media clip-in">{mock(p["mock"])}</div>
-  <dl class="facts rv"><div><dt>Type</dt><dd>{E(p["status"])}</dd></div><div><dt>Category</dt><dd>{E(p["category"])}</dd></div><div><dt>Technology</dt><dd>{E(", ".join(p["stack"]))}</dd></div><div><dt>Built by</dt><dd>CHAMSX</dd></div></dl>
+  <figure class="case-shot clip-in"><img src="assets/work/{shot[0]}.webp" alt="{E(shot[1])}" width="{shot[2]}" height="{shot[3]}" decoding="async"></figure>
+  <dl class="facts rv"><div><dt>Status</dt><dd>{E(p["status"])}</dd></div><div><dt>Category</dt><dd>{E(p["category"])}</dd></div><div><dt>Technology</dt><dd>{E(", ".join(p["stack"]))}</dd></div><div><dt>Services</dt><dd class="facts__links">{svcs}</dd></div></dl>
 </div></section>
 <section class="section section--light"><div class="container"><div class="grid4">
-  <div style="padding-right:24px;margin-bottom:30px">{label("Overview")}</div>
-  <div class="caps" style="border:0"><div class="prose rv"><h3>The challenge</h3><p>{E(p["problem"])}</p><h3>Our approach</h3><p>{E(p["approach"])}</p><h3>Key features</h3></div>
-  <div class="caps rv-st" style="margin-top:10px">{feats}</div>
-  <div class="note rv" style="margin-top:32px">This is a demonstration project built to showcase CHAMSX capabilities. It is not a client deployment.</div></div>
+  <div style="padding-right:24px;margin-bottom:30px">{label("Case study")}</div>
+  <div class="caps" style="border:0"><div class="prose rv"><h3>The challenge</h3><p>{E(p["problem"])}</p><h3>How it works</h3><p>{E(p["approach"])}</p><h3>Key features</h3></div>
+  <div class="caps rv-st" style="margin-top:10px">{feats}</div></div>
 </div></div></section>
+{f'<section class="section"><div class="container"><div class="head"><div class="head__inner">{label("Screens")}<h2 class="h2" data-split>Inside the product.</h2></div></div><div class="gallery">{gal}</div></div></section>' if gal else ""}
 <section class="section--tight"><div class="container"><a class="next" href="work-{nxt["slug"]}.html"><div><small>Next project</small><b>{E(nxt["name"])}</b></div>{ARROW}</a></div></section>
 {final_cta()}'''
-        ld = {"@context":"https://schema.org","@type":"CreativeWork","name":p["name"],"description":p["short"],"creator":{"@type":"Organization","name":"CHAMSX"},"keywords":", ".join(p["stack"])}
+        ld = {"@context":"https://schema.org","@type":"CreativeWork","name":p["name"],"description":p["short"],"creator":{"@type":"Organization","name":"CHAMSX"},"keywords":", ".join(p["stack"]),"url":p.get("live","")}
         page(f"work-{p['slug']}.html", p["name"], p["short"], "work.html", body, [ld, crumbs_ld([("Home",""),("Our Work","work.html"),(p["name"],f"work-{p['slug']}.html")])], "article")
 
-def ecosystem_block():
-    cards = ""
-    for c in ECOSYSTEM:
-        host = c["url"].split("//")[1]
-        cards += f'''<a class="eco" href="{c["url"]}" target="_blank" rel="noopener" aria-label="{E(c["name"])}, visit {host} (opens in a new tab)">
-  <div class="eco__logo"><picture><source srcset="assets/brand/associated/{c["logo"]}.webp" type="image/webp"><img src="assets/brand/associated/{c["logo"]}.png" alt="{E(c["name"])} logo" width="{c["w"]}" height="{c["h"]}" decoding="async"></picture></div>
-  <div class="eco__body"><small>Associated company</small><h3>{E(c["name"])}</h3><p>{c["industry"]}</p><span class="eco__link">{host} {EXT}</span></div>
-</a>'''
-    cards += f'''<a class="eco eco--x" href="services.html">
-  <div class="eco__logo"><img src="assets/brand/chamsx-logo-primary.svg" alt="CHAMSX logo" width="498" height="81" decoding="async"></div>
-  <div class="eco__body"><small>Technology brand</small><h3>CHAMSX</h3><p>Software, Artificial Intelligence &amp; Digital Innovation</p><span class="eco__link">Explore our services {ARROW}</span></div>
-</a>'''
-    return f'''<section class="section section--dots" id="ecosystem"><div class="container">
-<div class="head"><div class="head__inner">{label("Associated companies")}<h2 class="h2" data-split>Part of the CHAMS Ecosystem.</h2><p class="lead rv">An expanding business ecosystem with interests across construction, offshore engineering and digital technology.</p></div></div>
-<div class="eco-grid rv-st">{cards}</div></div></section>'''
+def garrf_block():
+    themes = "".join(f'<li style="--i:{k}"><span>{k+1:02d}</span>{E(t)}</li>' for k, t in enumerate(GARRF["themes"]))
+    mark = (f'<img src="{GARRF["logo"]}" alt="{E(GARRF["name"])} logo" loading="lazy">' if GARRF["logo"]
+            else f'<span class="garrf__word">{GARRF["short"]}</span>')
+    return f'''<section class="garrf" id="research" aria-labelledby="garrf-h"><canvas data-ascii="wave" aria-hidden="true"></canvas><div class="container">
+  <div class="garrf__grid">
+    <div class="garrf__intro">{label("Research partner")}<h2 id="garrf-h" class="h2" data-split>Research. Innovation. Technology.</h2>
+      <p class="lead rv">CHAMSX values research-driven innovation and the practical application of emerging technologies. Through its research partnership with GopalKrishna Advanced Rural Research Foundation (GARRF), we aim to connect software engineering, artificial intelligence and emerging technologies with research, experimentation and meaningful innovation.</p></div>
+    <a class="garrf__card rv" href="{GARRF["url"]}" target="_blank" rel="noopener" aria-label="Visit {E(GARRF["name"])} (opens in a new tab)">
+      <div class="garrf__mark">{mark}</div>
+      <div><small>Research partner</small><b>{E(GARRF["name"])}</b><span class="eco__link">garrf.in {EXT}</span></div>
+    </a>
+  </div>
+  <div class="garrf__themes"><small>Research themes</small><ul class="rv-st">{themes}</ul></div>
+</div></section>'''
 
 def build_about():
-    body = phero("About CHAMSX", "Software, Intelligence &amp; <span class='accent'>Possibility.</span>",
-        "CHAMSX is an AI-first software development and digital technology company. We build software, intelligent systems and digital products that move businesses forward.",
-        [("Home","index.html"),("About Us",None)], btn("Start a Project","contact.html","blue"), "x", meta="<b>Founder-led</b><br>Visakhapatnam, India")
-    feats = "".join(f'<div><span class="iso-ico" style="color:#fff">{iso_small(k)}</span><h3>{t}</h3><p>{d}</p></div>' for k, t, d in [("spark","Build","We engineer reliable software, applications and digital products with care and craft."),("partner","Automate","We apply AI and automation to remove friction and free people for meaningful work."),("scale","Grow","We build foundations that scale, so technology accelerates growth rather than limiting it.")])
-    body += f'''<section class="intro"><div class="container"><div class="intro__grid"><div class="intro__inner">{label("Our story")}
-  <p class="big-text reveal-words">At CHAMSX, we transform business challenges and ambitious ideas into practical digital solutions. From software engineering and artificial intelligence to automation and scalable digital platforms, we help turn technology into measurable business opportunities.</p>
-  <p class="lead rv">CHAMSX is a founder-led company. That means direct access to the person responsible for your technology, clear communication and a genuine commitment to every project we take on.</p>
-</div></div></div></section>
-<section class="section section--dots" style="padding-top:0"><div class="container"><div class="head"><div class="head__inner">{label("What drives us")}<h2 class="h2" data-split>Build. Automate. Grow.</h2></div></div><div class="feat3 rv-st">{feats}</div></div></section>
-{why_split()}
-<section class="section section--light"><div class="container">{founder_block()}</div></section>'''
-    if SHOW_ASSOCIATED:
-        body += ecosystem_block()
-    body += final_cta()
-    person = {"@context":"https://schema.org","@type":"Person","name":"Koushik","jobTitle":"Founder & Technology Lead","worksFor":{"@type":"Organization","name":"CHAMSX"},"sameAs":[LINKEDIN]}
-    page("about.html","About Us","Learn about CHAMSX, a founder-led, AI-first software development and digital technology company based in Visakhapatnam, India.","about.html",body,[ORG_LD, person, crumbs_ld([("Home",""),("About Us","about.html")])])
-
-def build_idea():
-    body = phero("Let's build your idea", "Have an Idea? Let's Build Something <span class='accent'>Extraordinary.</span>",
-        "Every great product begins with an idea. Whether you are an entrepreneur with a new concept, a startup looking to develop an MVP or a business exploring an innovative digital solution, CHAMSX can help turn your vision into a real product.",
-        [("Home","index.html"),("Let's Build Your Idea",None)], btn("Discuss Your Idea","contact.html?type=SaaS%20or%20Startup%20Product","blue"), "blocks", meta="<b>Idea</b> → Growth")
-    offers = [("rocket","Startup product development","From concept to a working product your first customers can use."),("ai","AI product development","Products with intelligence at their core, built on modern AI models."),
-              ("software","SaaS platform development","Subscription products with accounts, billing, roles and analytics."),("code","MVP engineering","A focused first version that validates your idea quickly."),
-              ("spark","Business innovation","New digital offerings and internal tools for established businesses."),("design","Custom digital solutions","Whatever your idea needs, designed and engineered to fit."),
-              ("research","Technical feasibility","Clear answers on what is possible, what it takes and the risks involved."),("growth","Launch & growth","Deployment, analytics and iteration once your product is live.")]
-    cards = "".join(f'<div><span class="ico">{ic(i)}</span><h3>{E(t)}</h3><p>{E(d)}</p></div>' for i, t, d in offers)
-    body += f'''<section class="section section--dots"><div class="container">
-  <div class="head"><div class="head__inner">{label("The journey")}<h2 class="h2" data-split>From idea to growth.</h2><p class="lead rv">Explore each stage of how we take an idea from a first conversation to a product in the market. Hover or tap a step.</p></div></div>
-  {node_flow()}
-  <div class="offer rv-st">{cards}</div>
+    body = f'''<section class="ahero" aria-labelledby="ah-h"><canvas data-ascii="x" aria-hidden="true"></canvas><div class="ahero__shade"></div><div class="container">
+  {crumbs([("Home","index.html"),("About Us",None)])}{label("About CHAMSX")}
+  <h1 id="ah-h" class="ahero__title" data-split>An AI-first technology company, built to help ideas <span class="accent">move forward.</span></h1>
+  <div class="ahero__foot fade-up d1"><p class="lead">CHAMSX designs and engineers software, AI, automation, cloud and data solutions for individuals, entrepreneurs, startups and established organisations.</p><div class="hero__meta"><b>Founder-led</b><br>Visakhapatnam, India</div></div>
+</div></section>
+<section class="vm" aria-label="Vision and mission"><div class="container vm__grid">
+  <div class="vm__item rv"><small>01 / Vision</small><p class="vm__text">A world where any person or organisation, at any size, can turn a good idea into dependable, intelligent technology.</p></div>
+  <div class="vm__item rv"><small>02 / Mission</small><p class="vm__text">To design, build and improve software, AI and digital products that solve real problems, with honest communication and careful engineering at every step.</p></div>
+</div></section>
+<section class="section section--dots"><div class="container">
+  <div class="head"><div class="head__inner">{label("Technology philosophy")}<h2 class="h2" data-split>Useful first. Intelligent where it counts.</h2><p class="lead rv">We use AI and modern engineering where they create real value, not because they are fashionable. The simplest solution that works well is usually the right one.</p></div></div>
+  <div class="principles rv-st">
+    <div><span>01</span><h3>Start with the problem</h3><p>Understand the people, the process and the goal before choosing any technology.</p></div>
+    <div><span>02</span><h3>Engineer for change</h3><p>Clean architecture, tests and documentation so software is easy to extend.</p></div>
+    <div><span>03</span><h3>Ship early, improve often</h3><p>Working software in short iterations, shaped by real feedback.</p></div>
+    <div><span>04</span><h3>Be honest about AI</h3><p>Measure it, guard it and keep people in control of important decisions.</p></div>
+  </div>
 </div></section>
 <section class="section section--light"><div class="container"><div class="grid4">
-  <div style="padding-right:24px;margin-bottom:24px">{label("Before you start")}</div>
-  <div class="caps" style="border:0"><h2 class="h2" data-split>Your idea is safe with us.</h2><div class="prose rv" style="margin-top:28px"><p>We treat every idea shared with us as confidential. If you would like a formal non-disclosure agreement before discussing details, just ask and we will arrange one before the conversation.</p><p>You do not need a technical specification to get started. Tell us what you want to achieve, who it is for and any constraints you have. We will help shape the rest.</p></div>
-  <div class="btn-row rv" style="margin-top:32px">{btn("Discuss Your Idea","contact.html?type=SaaS%20or%20Startup%20Product","dark")}</div></div>
+  <div style="padding-right:24px;margin-bottom:24px">{label("Engineering approach")}</div>
+  <div class="caps" style="border:0"><h2 class="h2" data-split>How we build.</h2>
+  <div class="steps-line rv-st">{"".join(f'<div><b>{k+1:02d}</b><h3>{E(t)}</h3><p>{E(d)}</p></div>' for k, (t, d) in enumerate(STEPS))}</div></div>
 </div></div></section>
+{garrf_block()}
+<section class="section section--light"><div class="container">{founder_block()}</div></section>
 {final_cta()}'''
-    page("build-your-idea.html","Let's Build Your Idea","Have a product idea? CHAMSX helps entrepreneurs, startups and businesses turn ideas into MVPs, SaaS platforms and AI products.","build-your-idea.html",body,[crumbs_ld([("Home",""),("Let's Build Your Idea","build-your-idea.html")])])
+    person = {"@context":"https://schema.org","@type":"Person","name":"Koushik","jobTitle":"Founder & Technology Lead","worksFor":{"@type":"Organization","name":"CHAMSX"},"sameAs":[LINKEDIN]}
+    page("about.html","About Us","About CHAMSX: an AI-first, founder-led technology company in Visakhapatnam, India, with a research partnership with GARRF.","about.html",body,[ORG_LD, person, crumbs_ld([("Home",""),("About Us","about.html")])])
 
-def opts(items, values=None):
-    return '<option value="" disabled selected>Select an option</option>' + "".join(f'<option value="{E(v)}">{E(t)}</option>' for t, v in zip(items, values or items))
+def idea_visual():
+    """Seven layered geometric states: an idea grows into a connected product system."""
+    ring = "".join(f'<circle class="iv__sat" cx="{50+30*__import__("math").cos(a)}" cy="{50+30*__import__("math").sin(a)}" r="3.2"/>' for a in [k*1.0472 for k in range(6)])
+    spokes = "".join(f'<path class="iv__spoke" d="M50 50 L{50+30*__import__("math").cos(a):.2f} {50+30*__import__("math").sin(a):.2f}" pathLength="1"/>' for a in [k*1.0472 for k in range(6)])
+    grid = "".join(f'<rect class="iv__cell" x="{36+c*10}" y="{36+r*10}" width="8" height="8" style="--k:{r*3+c}"/>' for r in range(3) for c in range(3))
+    orbit = "".join(f'<rect class="iv__mod" x="{50+42*__import__("math").cos(a)-4:.2f}" y="{50+42*__import__("math").sin(a)-4:.2f}" width="8" height="8" style="--k:{k}"/>' for k, a in enumerate([k*0.7854+0.39 for k in range(8)]))
+    return f'''<div class="iv" data-iv data-stage="0" aria-hidden="true">
+  <svg viewBox="0 0 100 100">
+    <circle class="iv__halo" cx="50" cy="50" r="46"/>
+    <g class="iv__l iv__l--grow">{orbit}</g>
+    <g class="iv__l iv__l--launch"><circle class="iv__orbit" cx="50" cy="50" r="42" pathLength="1"/></g>
+    <g class="iv__l iv__l--eng">{grid}</g>
+    <g class="iv__l iv__l--design"><rect class="iv__frame" x="30" y="30" width="40" height="40" pathLength="1"/></g>
+    <g class="iv__l iv__l--research">{spokes}{ring}</g>
+    <g class="iv__l iv__l--disc"><circle class="iv__disc" cx="50" cy="50" r="18" pathLength="1"/></g>
+    <circle class="iv__seed" cx="50" cy="50" r="4"/>
+  </svg>
+  <div class="iv__x" data-fx>{FX("fx--iv")}</div>
+</div>'''
+
+def build_idea():
+    stages = "".join(f'''<article class="ist" data-ist="{n}" id="stage-{t.lower()}">
+  <span class="ist__n">{n+1:02d} / 07</span><span class="ist__ico">{ic(i)}</span>
+  <h3 class="ist__t">{E(t)}</h3><p>{E(d)}</p>
+</article>''' for n, (i, t, d) in enumerate(JOURNEY))
+    dots = "".join(f'<button type="button" class="ip__dot{" is-on" if n == 0 else ""}" data-go="{n}" aria-label="Go to stage {n+1}: {E(t)}"><span>{E(t)}</span></button>' for n, (_, t, _) in enumerate(JOURNEY))
+    kinds = "".join(f"<li>{E(x)}</li>" for x in IDEA_LIST)
+    body = f'''<section class="ihero" aria-labelledby="ih-h"><canvas data-blocks="calm" aria-hidden="true"></canvas><div class="ihero__shade"></div><div class="container">
+  {crumbs([("Home","index.html"),("Let's Build Your Idea",None)])}{label("Let's build your idea")}
+  <h1 id="ih-h" class="ihero__title" data-split>Every Great Product Begins With an <span class="accent">Idea.</span></h1>
+  <p class="lead fade-up d1">Bring a thought, a sketch or a problem worth solving. Scroll to watch an idea grow, stage by stage, into a connected product.</p>
+  <div class="btn-row fade-up d2">{btn("Bring Your Idea to Life", contact_href(None, "Startup"), "blue")}{btn("See the journey","#journey","ghost")}</div>
+  <ul class="ihero__kinds fade-up d3">{kinds}</ul>
+</div></section>
+<section class="ijourney" id="journey" aria-labelledby="ij-h"><div class="container">
+  <h2 id="ij-h" class="sr-only">From idea to growth in seven stages</h2>
+  <div class="ijourney__grid">
+    <div class="ijourney__stick"><div class="ijourney__vis">{idea_visual()}
+      <div class="ip" role="group" aria-label="Journey stages"><div class="ip__rail"><i></i></div>{dots}</div>
+      <p class="ijourney__cap" aria-live="polite"><span data-iv-n>01</span> <b data-iv-t>{JOURNEY[0][1]}</b></p></div></div>
+    <div class="ijourney__steps">{stages}</div>
+  </div>
+</div></section>
+<section class="istart" aria-labelledby="is-h"><div class="container">
+  <div class="istart__card" data-fx>
+    <div class="istart__x">{FX()}</div>
+    <div>{label("Start here")}<h2 id="is-h" class="h2" data-split>Ready when you are.</h2>
+    <p class="lead rv">Tell us what you want to build, in your own words. We treat every idea as confidential and can sign an NDA before you share details. No technical specification needed.</p>
+    <div class="btn-row rv">{btn("Bring Your Idea to Life", contact_href(None, "Startup"), "blue")}{btn("Personal project?", contact_href(None, "Personal Project"), "ghost")}</div></div>
+  </div>
+</div></section>'''
+    page("build-your-idea.html","Let's Build Your Idea","Have an idea? Follow it from discovery and research to design, engineering, launch and growth, then start your project with CHAMSX.","build-your-idea.html",body,[crumbs_ld([("Home",""),("Let's Build Your Idea","build-your-idea.html")])])
+
+def opts(items, values=None, placeholder="Select an option"):
+    return f'<option value="" selected>{placeholder}</option>' + "".join(f'<option value="{E(v)}">{E(t)}</option>' for t, v in zip(items, values or items))
 
 def build_contact():
-    body = phero("Contact", "Let's Build What's <span class='accent'>Next.</span>",
-        "Tell us about your project, product idea or business challenge. We will review your enquiry and get back to you to discuss the next steps.",
-        [("Home","index.html"),("Contact",None)], "", "wave", short=True, meta=f'<b>Email</b><br><a href="mailto:{EMAIL}">{EMAIL}</a>')
-    svc_opts = opts([s["title"] for s in SERVICES] + ["Not sure yet"], [s["slug"] for s in SERVICES] + ["not-sure"])
-    def field(name, lab, kind="input", type_="text", req=True, full=False, extra="", options=""):
-        r = '<span class="req" aria-hidden="true">*</span>' if req else ""
-        rq = " required" if req else ""; fid = f"f-{name}"
+    svc_opts = opts([s["title"] for s in SERVICES] + ["Not Sure Yet"], [s["slug"] for s in SERVICES] + ["not-sure"])
+    def field(name, lab, kind="input", type_="text", req=True, full=False, extra="", options="", hint=""):
+        r = '<span class="req" aria-hidden="true">*</span>' if req else '<span class="opt">Optional</span>'
+        rq = ' required aria-required="true"' if req else ""; fid = f"f-{name}"
         if kind == "select": ctl = f'<select id="{fid}" name="{name}"{rq} aria-describedby="{fid}-e">{options}</select>'
         elif kind == "textarea": ctl = f'<textarea id="{fid}" name="{name}"{rq} aria-describedby="{fid}-e" {extra}></textarea>'
         else: ctl = f'<input id="{fid}" name="{name}" type="{type_}"{rq} aria-describedby="{fid}-e" {extra}>'
         return f'<div class="field{" field--full" if full else ""}"><label for="{fid}">{lab}{r}</label>{ctl}<span class="field__error" id="{fid}-e"></span></div>'
-    form = f'''<form class="form rv" data-enquiry novalidate aria-label="Project enquiry">
+    form = f'''<form class="form form--c" data-enquiry novalidate aria-label="Project enquiry">
   <div class="form__grid">
-    {field("name","Full Name",extra='autocomplete="name" placeholder="Your full name" maxlength="100"')}
-    {field("company","Company Name",req=False,extra='autocomplete="organization" placeholder="Company or organisation" maxlength="120"')}
-    {field("email","Business Email",type_="email",extra='autocomplete="email" placeholder="you@company.com" maxlength="160"')}
-    {field("phone","Phone Number",type_="tel",extra='autocomplete="tel" placeholder="+91" maxlength="20"')}
+    {field("name","Full Name",extra='autocomplete="name" maxlength="100"')}
+    {field("email","Business Email",type_="email",extra='autocomplete="email" maxlength="160" inputmode="email"')}
+    {field("phone","Phone Number",type_="tel",req=False,extra='autocomplete="tel" maxlength="20" inputmode="tel"')}
+    {field("company","Company / Business Name",req=False,extra='autocomplete="organization" maxlength="120"')}
     {field("enquiry_type","Enquiry Type","select",options=opts(ENQUIRY_TYPES))}
     {field("service","Service Required","select",options=svc_opts)}
-    {field("budget","Project Budget","select",options=opts(BUDGETS))}
-    {field("timeline","Project Timeline","select",options=opts(TIMELINES))}
-    {field("description","Project Description","textarea",full=True,extra='placeholder="Tell us about your project, goals and any requirements." maxlength="4000"')}
+    {field("budget","Project Budget","select",req=False,options=opts(BUDGETS,placeholder="Prefer not to say"))}
+    {field("timeline","Expected Timeline","select",req=False,options=opts(TIMELINES,placeholder="Not decided"))}
+    {field("description","Project Description","textarea",full=True,extra='maxlength="4000" minlength="20" rows="6" placeholder="What are you building, who is it for, and what would success look like?"')}
     <div class="hp" aria-hidden="true"><label for="f-honey">Leave this field empty</label><input id="f-honey" name="_honey" type="text" tabindex="-1" autocomplete="off"></div>
   </div>
-  <div class="form__foot"><small>Fields marked <span style="color:var(--blue)">*</span> are required. By submitting, you agree to our <a href="privacy.html">Privacy Policy</a>. We only use your details to respond to your enquiry.</small>
-    <button type="submit" class="btn btn--dark"><span class="btn__icon">{CHEV}{CHEV}<span class="spinner"></span></span><span class="btn__label">Send Enquiry</span></button></div>
-  <div class="form__status" aria-live="polite"></div>
+  <div class="form__foot"><small>By sending, you agree to our <a href="privacy.html">Privacy Policy</a>. We only use your details to reply to your enquiry.</small>
+    <button type="submit" class="btn btn--blue"><span class="btn__icon">{CHEV}{CHEV}<span class="spinner"></span></span><span class="btn__label">Send Enquiry</span></button></div>
+  <div class="form__status" role="status" aria-live="polite"></div>
 </form>'''
-    aside = f'''<div class="contact-aside rv-st">
-  <div><b>Email</b><a href="mailto:{EMAIL}">{EMAIL}</a></div>
-  <div><b>Office</b><address>{"<br>".join(E(l) for l in ADDRESS_LINES)}</address></div>
-  <div><b>WhatsApp</b><a href="#" data-whatsapp hidden>Chat with us</a><span data-wa-pending>Coming soon</span></div>
-  <div><b>Founder</b><a href="{LINKEDIN}" target="_blank" rel="noopener">Koushik on LinkedIn ↗</a></div>
-</div>'''
-    body += f'<section class="section section--light"><div class="container"><div class="head"><div class="head__inner">{label("Project enquiry")}<h2 class="h2" data-split>Start a Project</h2><p class="lead rv">Share as much or as little as you like. We will follow up to understand your goals in more detail.</p></div></div><div class="contact-grid">{aside}{form}</div></div></section>'
+    body = f'''<section class="chero" aria-labelledby="ch-h"><div class="container">
+  {crumbs([("Home","index.html"),("Contact",None)])}
+  <div class="cwrap">
+    <div class="cwrap__left">{label("Contact")}
+      <h1 id="ch-h" class="chero__title" data-split>Let's Talk About What You're <span class="accent">Building.</span></h1>
+      <p class="lead fade-up d1">Tell us about your project, product idea or business challenge. Every enquiry is read personally, and you'll receive a confirmation with your reference number.</p>
+      <ul class="cinfo fade-up d2">
+        <li><span class="cinfo__ico">{ic("mail")}</span><div><small>Email</small><a href="mailto:{EMAIL}">{EMAIL}</a></div></li>
+        <li data-wa-row hidden><span class="cinfo__ico">{ic("chat")}</span><div><small>WhatsApp</small><a href="#" data-whatsapp hidden>Chat with us</a></div></li>
+        <li><span class="cinfo__ico">{ic("pin")}</span><div><small>Location</small><address>{"<br>".join(E(l) for l in ADDRESS_LINES)}</address></div></li>
+        <li><span class="cinfo__ico">{LI}</span><div><small>Founder</small><a href="{LINKEDIN}" target="_blank" rel="noopener">Koushik on LinkedIn ↗</a></div></li>
+      </ul>
+    </div>
+    <div class="cwrap__right fade-up d1">{form}</div>
+  </div>
+</div></section>'''
     ld = {"@context":"https://schema.org","@type":"ContactPage","name":"Contact CHAMSX","url":SITE_URL+"/contact.html","about":ORG_LD}
-    page("contact.html","Contact","Start a project with CHAMSX. Send an enquiry about web and mobile development, AI solutions, custom software, automation, cloud or data.","contact.html",body,[ld, crumbs_ld([("Home",""),("Contact","contact.html")])])
+    page("contact.html","Contact","Contact CHAMSX about a website, app, AI solution, custom software, automation, cloud or data project. You'll receive a confirmation with a reference number.","contact.html",body,[ld, crumbs_ld([("Home",""),("Contact","contact.html")])])
+
 
 def build_legal():
     privacy = f'''<p><em>Last updated: 16 December 2026. This policy is a starting template and should be reviewed by a qualified legal professional before publication.</em></p>
@@ -557,17 +679,17 @@ def build_legal():
 <h2>2. Information we collect</h2><ul><li><b>Information you provide:</b> when you submit our enquiry form, we collect your name, company name, email address, phone number, project details, budget range and timeline.</li><li><b>Usage information:</b> our hosting provider may automatically record technical information such as browser type, device and pages visited, to keep the website secure and working.</li></ul>
 <h2>3. How we use your information</h2><ul><li>To respond to your enquiry and discuss your project.</li><li>To prepare proposals and provide our services.</li><li>To maintain the security and performance of our website.</li><li>To comply with legal obligations.</li></ul><p>We do not sell your personal information.</p>
 <h2>4. Legal basis</h2><p>We process your information with your consent, to take steps at your request before entering into a contract, and for our legitimate interests in operating our business, in accordance with applicable law including India's Digital Personal Data Protection Act, 2023.</p>
-<h2>5. Sharing</h2><p>We share information only with service providers who help us operate this website and process enquiries (for example, hosting and form-processing providers that deliver enquiries to our inbox), and only as needed for those purposes, or where required by law.</p>
+<h2>5. Sharing</h2><p>We share information only with service providers who help us operate this website and process enquiries (for example, our hosting provider and our transactional email provider, which delivers enquiries to our inbox and sends you a confirmation), and only as needed for those purposes, or where required by law.</p>
 <h2>6. Retention</h2><p>We keep enquiry information only for as long as needed to respond to you, provide our services, or meet legal requirements.</p>
 <h2>7. Your rights</h2><p>You may request access to, correction of, or deletion of your personal information, and you may withdraw consent at any time, by emailing <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 <h2>8. Security</h2><p>We use reasonable technical and organisational measures to protect your information, including encrypted (HTTPS) transmission of form submissions.</p>
-<h2>9. Third-party links</h2><p>Our website links to other websites, such as LinkedIn and associated companies. We are not responsible for the privacy practices of those websites.</p>
+<h2>9. Third-party links</h2><p>Our website links to other websites, such as LinkedIn and our research partner. We are not responsible for the privacy practices of those websites.</p>
 <h2>10. Changes</h2><p>We may update this policy from time to time. The latest version will always be available on this page.</p>'''
     terms = f'''<p><em>Last updated: 16 December 2026. These terms are a starting template and should be reviewed by a qualified legal professional before publication.</em></p>
 <h2>1. Acceptance</h2><p>By accessing or using the CHAMSX website, you agree to these Terms of Service. If you do not agree, please do not use the website.</p>
 <h2>2. Use of the website</h2><p>You agree to use this website lawfully and not to attempt to disrupt, damage or gain unauthorised access to it or its related systems.</p>
 <h2>3. Information on this website</h2><p>Content on this website is provided for general information about CHAMSX and its services. It does not constitute a binding offer. Any services are provided under a separate written agreement.</p>
-<h2>4. Demonstration projects</h2><p>Projects labelled as demonstrations are concept builds created to showcase capabilities and are not client deployments.</p>
+<h2>4. Project labels</h2><p>Each project on this website is labelled with its status, such as completed project, academic project, research prototype, demonstration or conceptual project. Labels describe the nature of the work and do not imply a client relationship unless stated.</p>
 <h2>5. Intellectual property</h2><p>The CHAMSX name, logo, Forward X symbol, website design and content are the property of CHAMSX unless otherwise stated. You may not reproduce them without permission.</p>
 <h2>6. Enquiries</h2><p>Submitting an enquiry does not create a contract or obligation for either party. Information you share is handled in line with our <a href="privacy.html">Privacy Policy</a>.</p>
 <h2>7. Third-party links</h2><p>Links to third-party websites are provided for convenience. CHAMSX is not responsible for their content or practices.</p>
@@ -585,20 +707,18 @@ def build_404():
     open(os.path.join(OUT, "404.html"), "w").write(doc)
 
 def build_meta():
-    pages = ["","services.html"] + [f"service-{s['slug']}.html" for s in SERVICES] + ["industries.html","work.html"] + [f"work-{p['slug']}.html" for p in PROJECTS] + ["about.html","build-your-idea.html","contact.html","privacy.html","terms.html"]
+    pages = ["","services.html"] + [f"service-{s['slug']}.html" for s in SERVICES] + ["work.html"] + [f"work-{p['slug']}.html" for p in PROJECTS] + ["about.html","build-your-idea.html","contact.html","privacy.html","terms.html"]
     open(os.path.join(OUT,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE_URL}/{p}</loc><lastmod>2026-12-16</lastmod></url>\n" for p in pages) + "</urlset>\n")
     open(os.path.join(OUT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     open(os.path.join(OUT,"site.webmanifest"),"w").write(json.dumps({"name":"CHAMSX","short_name":"CHAMSX","start_url":"index.html","display":"standalone","background_color":"#080A10","theme_color":"#080A10","icons":[{"src":"assets/brand/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"assets/brand/icon-512.png","sizes":"512x512","type":"image/png"}]}, indent=2))
-    open(os.path.join(OUT,"assets/js/config.js"),"w").write(f'''/* CHAMSX site settings. Use VERIFIED details only. */
+    open(os.path.join(OUT,"assets/js/config.js"),"w").write(f'''/* CHAMSX site settings (public). Use VERIFIED details only. Never put API keys here. */
 window.CHAMSX_CONFIG = {{
-  email: "{EMAIL}",       // verified business email
+  email: "{EMAIL}",       // verified business email (shown on the site)
   whatsappNumber: "",     // verified WhatsApp number with country code, digits only, e.g. 919XXXXXXXXX
   whatsappMessage: "Hello CHAMSX, I would like to discuss a project.",
-  // Form delivery. Leave formEndpoint empty to use FormSubmit (formsubmit.co), which emails each enquiry to the address above.
-  // The FIRST submission sends an activation email to that inbox: open it and click "Activate Form" once.
-  // Alternative: Web3Forms. Set formEndpoint to "https://api.web3forms.com/submit" and paste the access key below.
-  formEndpoint: "",
-  formAccessKey: ""
+  // Enquiries are sent to the site's own serverless endpoint (api/contact.js), which emails through Resend.
+  // RESEND_API_KEY, CONTACT_TO and CONTACT_FROM are set as Vercel environment variables, never in this file.
+  formEndpoint: "/api/contact"
 }};
 ''')
 
@@ -609,15 +729,15 @@ def build_cms(cms_dir):
             cw = csv.writer(f); cw.writerow(header); cw.writerows(rows)
     w("services.csv",["Title","Slug","Number","Short Description","Introduction","Capabilities","Icon","SEO Title","SEO Description"],
       [[s["title"],s["slug"],s["num"],s["short"],s["intro"],"; ".join(c[0] for c in s["caps"]),s["icon"],f'{s["title"]} | CHAMSX',s["short"]] for s in SERVICES])
-    w("industries.csv",["Title","Slug","Short Description","Solutions","Icon","SEO Title","SEO Description"],
-      [[i["title"],i["slug"],i["short"],"; ".join(i["solutions"]),i["icon"],f'{i["title"]} Solutions | CHAMSX',i["short"]] for i in INDUSTRIES])
+    w("business-types.csv",["Title","Key","Types","What we build","Services"],
+      [[a["title"],a["key"],"; ".join(a["types"]),"; ".join(a["builds"]),"; ".join(a["svc"])] for a in AUDIENCES])
     w("projects.csv",["Name","Slug","Category","Status","Short Description","Challenge","Approach","Key Features","Technology Stack","Thumbnail","Project URL","Featured","SEO Title","SEO Description"],
-      [[p["name"],p["slug"],p["category"],p["status"],p["short"],p["problem"],p["approach"],"; ".join(p["features"]),", ".join(p["stack"]),"","","yes" if n < 3 else "no",f'{p["name"]} | CHAMSX',p["short"]] for n,p in enumerate(PROJECTS)])
+      [[p["name"],p["slug"],p["category"],p["status"],p["short"],p["problem"],p["approach"],"; ".join(p["features"]),", ".join(p["stack"]),f'assets/work/{p["shots"][0][0]}.webp',p.get("live",""),"yes" if p["flagship"] else "no",f'{p["name"]} | CHAMSX',p["short"]] for n,p in enumerate(PROJECTS)])
     w("insights.csv",["Title","Slug","Category","Excerpt","Body","Cover Image","Author","Published Date","SEO Title","SEO Description"],[])
     w("faq.csv",["Question","Answer","Order"],[[q,a,n+1] for n,(q,a) in enumerate(FAQ)])
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    build_home(); build_services(); build_industries(); build_work(); build_about(); build_idea(); build_contact(); build_legal(); build_404(); build_meta()
+    build_home(); build_services(); build_work(); build_about(); build_idea(); build_contact(); build_legal(); build_404(); build_meta()
     if len(sys.argv) > 2: build_cms(sys.argv[2])
     print("ok", len([f for f in os.listdir(OUT) if f.endswith(".html")]), "pages")
